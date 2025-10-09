@@ -5,8 +5,8 @@
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include <Arduino.h>
+#include <EEPROM.h>
 
-#include <start.h>
 #include <shift.h>
 #include <display.h>
 #include <set.h>
@@ -21,13 +21,13 @@
 //void power();
 //void settings();
 //void storage(unsigned int a, int b);
+//void pwm();
 
-unsigned int SetV1=0, SetV2=0, SetI1=0, SetI2=0, I1=0, I2=0, V1_50V=0, V2_50V=0, V1_15V=0, V2_15V=0;
-float voltage_pwm_coefficients[63][1][1]={{{0}}};
+unsigned int SetV1=0, SetV2=0, SetI1=0, SetI2=0, I1=0, I2=0, V1=0, V2=0;
 
 void setup()
 {
-  Serial.begin(230400);
+  //Serial.begin(230400);
   DDRB = 0b111111; //(1 << DDB0) | (1 << DDB1) | (1 << DDB2) | (1 << DDB3) | (1 << DDB4) | (1 << DDB5); //Configura pinos de saída do PORTB
   DDRC = 0b000000; //(0 << DDC0) | (0 << DDC1) | (0 << DDC2) | (0 << DDC3) | (0 << DDC4) | (0 << DDC5); //Configura pinos de entrada do PORTC
   DDRD = 0b11110000; //(0 << DDD0) | (0 << DDD1) | (0 << DDD2) | (0 << DDD3) | (1 << DDD4) | (1 << DDD5) | (1 << DDD6) | (1 << DDD7); //Configura pinos de entrada e saída do PORTD
@@ -70,42 +70,14 @@ void setup()
   delayMicroseconds(2000);
   //Imprimi o menu inicial:
   PORTD|=(1 << PORTD5);
-  display(' ');
-  display(' ');
-  display('P');
-  display('o');
-  display('w');
-  display('e');
-  display('r');
-  display(' ');
-  display('S');
-  display('u');
-  display('p');
-  display('p');
-  display('l');
-  display('y');
+  display(' '); display(' '); display('P'); display('o'); display('w'); display('e'); display('r'); display(' '); display('S'); display('u'); display('p'); display('p'); display('l'); display('y');
   PORTD&=~(1 << PORTD5);
   display(0xC0);
   PORTD|=(1 << PORTD5);
-  display('G');
-  display('a');
-  display('b');
-  display('r');
-  display('i');
-  display('e');
-  display('l');
-  display(' ');
-  display('D');
-  display('e');
-  display('v');
-  display('i');
-  display('c');
-  display('e');
-  display('s');
+  display('G'); display('a'); display('b'); display('r'); display('i'); display('e'); display('l'); display(' '); display('D'); display('e'); display('v'); display('i'); display('c'); display('e'); display('s');
   PORTD&=~(1 << PORTD5);
   ADCSRA |= (1 << ADSC); //Inicia conversões do ADC
   sei(); //Habilita as interrupções globais
-  start(); //Executa a função de autostart
 }
 
 ISR(INT1_vect) //Interrupção INT1
@@ -180,21 +152,22 @@ ISR(ADC_vect)
 
 void loop()
 {
-  unsigned int i=0;
+  /*unsigned int i=0;
   i=0;
   for(i; i!=4096; i++)
   {
     OCR1A = i;
     OCR1B = i;
-    delayMicroseconds(10);
+    delayMicroseconds(1000);
     if(i==4095)
     {
       for(i; i!=0; i--)
       {
         OCR1A = i;
         OCR1B = i;
-        delayMicroseconds(10);
+        delayMicroseconds(1000);
       }
     }
-  }
+  }*/
+  //pwm();
 }

@@ -10,11 +10,11 @@
             "includePath": [
                 "C:/Users/gabri/PSU/include",
                 "C:/Users/gabri/PSU/src",
+                "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/EEPROM/src",
                 "C:/Users/gabri/.platformio/packages/framework-arduino-avr/cores/arduino",
                 "C:/Users/gabri/.platformio/packages/framework-arduino-avr/variants/standard",
                 "C:/Users/gabri/PSU/.pio/libdeps/uno/Unity/src",
                 "C:/Users/gabri/PSU/.pio/libdeps/uno/avr-debugger/avr8-stub",
-                "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/EEPROM/src",
                 "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/HID/src",
                 "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/SPI/src",
                 "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/SoftwareSerial/src",
@@ -26,11 +26,11 @@
                 "path": [
                     "C:/Users/gabri/PSU/include",
                     "C:/Users/gabri/PSU/src",
+                    "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/EEPROM/src",
                     "C:/Users/gabri/.platformio/packages/framework-arduino-avr/cores/arduino",
                     "C:/Users/gabri/.platformio/packages/framework-arduino-avr/variants/standard",
                     "C:/Users/gabri/PSU/.pio/libdeps/uno/Unity/src",
                     "C:/Users/gabri/PSU/.pio/libdeps/uno/avr-debugger/avr8-stub",
-                    "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/EEPROM/src",
                     "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/HID/src",
                     "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/SPI/src",
                     "C:/Users/gabri/.platformio/packages/framework-arduino-avr/libraries/SoftwareSerial/src",
@@ -39,7 +39,7 @@
                 ]
             },
             "defines": [
-                "PLATFORMIO=60116",
+                "PLATFORMIO=60118",
                 "ARDUINO_AVR_UNO",
                 "F_CPU=16000000L",
                 "ARDUINO_ARCH_AVR",
