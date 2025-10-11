@@ -3,5 +3,6 @@
 
 void power()
 {
-  display(0x01);
+  using Display::print;
+  Display::clear();
 }

@@ -5,32 +5,23 @@
 
 void set() //Menu SET
 {
+  using Display::display;
+  using Display::clear;
+  using Display::print;
+  using Display::newln;
   char a=0, i=0;
-  PORTD&=~(1 << PORTD5);
-  display(0x01);
-  delayMicroseconds(2000);
-  PORTD|=(1 << PORTD5);
-  display(' '); display('S'); display('E'); display('T'); display(' '); display('V'); display('O'); display('L'); display('T'); display('A'); display('G'); display('E'); display(' '); display('+'); display(' '); display('-');
-  PORTD&=~(1 << PORTD5);
-  display(0xC0);
-  PORTD|=(1 << PORTD5);
-  display(' '); display('S'); display('E'); display('T'); display(' '); display('C'); display('U'); display('R'); display('R'); display('E'); display('N'); display('T'); display(' '); display('+'); display(' '); display('-');
-  PORTD&=~(1 << PORTD5);
+  clear();
+  print(" SET VOLTAGE + -");
+  newln();
+  print(" SET CURRENT + -");
   delay(100000);
-  display(0x01);
-  delayMicroseconds(2000);
-  PORTD|=(1 << PORTD5);
-  display('V'); display(' '); display('+'); display('_'); display('_'); display('.'); display('_'); display('_'); display(' '); display('-'); display('_'); display('_'); display('.'); display('_'); display('_');
-  PORTD&=~(1 << PORTD5);
-  display(0xC0);
-  PORTD|=(1 << PORTD5);
-  display('I'); display(' '); display('+'); display('_'); display('.'); display('_'); display('_'); display('_'); display(' '); display('-'); display('_'); display('.'); display('_'); display('_'); display('_');
-  PORTD&=~(1 << PORTD5);
-  display(0x80);
-  display(0x14);
-  display(0x14);
-  display(0x14);
-  display(0x0F);
+  clear();
+  print("V +__.__ -__.__");
+  newln();
+  print("I +_.___ -_.___");
+  Display::bckln();
+  Display::right(3);
+  Display::cursor();
   PORTD|=(1 << PORTD5);
   storage(16, 0);
   storage(63, 0);
@@ -160,22 +151,8 @@ void set() //Menu SET
                 break;
                 case 8:
                   PORTD&=~(1 << PORTD5);
-                  display(0x80);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
-                  display(0x14);
+                  Display::bckln();
+                  Display::right(14);
                   PORTD|=(1 << PORTD5);
                 break;
                 case 9:

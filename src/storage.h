@@ -5,6 +5,7 @@ extern unsigned int SetV1, SetV2, SetI1, SetI2, I1, I2, V1, V2;
 
 void storage(unsigned char a, int b)
 {
+    using Display::display;
     char V1_0, V1_1, V1_2, V1_3, V2_0, V2_1, V2_2, V2_3, I1_0, I1_1, I1_2, I1_3, I2_0, I2_1, I2_2, I2_3;
     switch (a)
     {

@@ -1,6 +1,11 @@
 #pragma once
+extern "C"
 
-void shift(int a) //Função do registrador de deslocamento
+/// @brief Função de controle do registrador de deslocamento.
+/// @param int se o int for positivo, desloca o 1 int vezes.
+/// @param int se o int for igual a zero, desloca o 0 uma vez.
+/// @param int se o int for negativo, desloca o 0 int vezes.
+inline void shift(int a)
 {
   int i=0;
   if(a>0) //Desloca o um ou uns

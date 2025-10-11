@@ -3,5 +3,5 @@
 
 void show()
 {
-  display(0x01);
+  Display::clear;
 }

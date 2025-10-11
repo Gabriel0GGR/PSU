@@ -28,6 +28,8 @@ unsigned int SetV1=0, SetV2=0, SetI1=0, SetI2=0, I1=0, I2=0, V1=0, V2=0;
 void setup()
 {
   //Serial.begin(230400);
+  using Display::print;
+  using Display::newln;
   DDRB = 0b111111; //(1 << DDB0) | (1 << DDB1) | (1 << DDB2) | (1 << DDB3) | (1 << DDB4) | (1 << DDB5); //Configura pinos de saída do PORTB
   DDRC = 0b000000; //(0 << DDC0) | (0 << DDC1) | (0 << DDC2) | (0 << DDC3) | (0 << DDC4) | (0 << DDC5); //Configura pinos de entrada do PORTC
   DDRD = 0b11110000; //(0 << DDD0) | (0 << DDD1) | (0 << DDD2) | (0 << DDD3) | (1 << DDD4) | (1 << DDD5) | (1 << DDD6) | (1 << DDD7); //Configura pinos de entrada e saída do PORTD
@@ -48,34 +50,11 @@ void setup()
   ADCSRB = 0x00; //Habilita conversão contínua no ADC
   DIDR0 = 0xFF; //Desativa o PORTC como entrada digital
   //Inicialização do display:
-  delayMicroseconds(20000);
-  shift(2);
-  shift(-3);
-  PORTD|=(1 << PORTD7);
-  delayMicroseconds(10000);
-  PORTD&=~(1 << PORTD7);
-  PORTD|=(1 << PORTD7);
-  delayMicroseconds(1000);
-  PORTD&=~(1 << PORTD7);
-  PORTD|=(1 << PORTD7);
-  delayMicroseconds(1000);
-  shift(1);
-  shift(-4);
-  PORTD|=(1 << PORTD7);
-  delayMicroseconds(1000);
-  PORTD&=~(1 << PORTD7);
-  display(0x28);
-  display(0x0C);
-  display(0x01);
-  delayMicroseconds(2000);
+  Display::init();
   //Imprimi o menu inicial:
-  PORTD|=(1 << PORTD5);
-  display(' '); display(' '); display('P'); display('o'); display('w'); display('e'); display('r'); display(' '); display('S'); display('u'); display('p'); display('p'); display('l'); display('y');
-  PORTD&=~(1 << PORTD5);
-  display(0xC0);
-  PORTD|=(1 << PORTD5);
-  display('G'); display('a'); display('b'); display('r'); display('i'); display('e'); display('l'); display(' '); display('D'); display('e'); display('v'); display('i'); display('c'); display('e'); display('s');
-  PORTD&=~(1 << PORTD5);
+  print("  Power Supply");
+  newln();
+  print("Gabriel Devices");
   ADCSRA |= (1 << ADSC); //Inicia conversões do ADC
   sei(); //Habilita as interrupções globais
 }
