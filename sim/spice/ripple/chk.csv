@@ -1,0 +1,2 @@
+alvo,duty,carga,v_p,pp_p_mV,deriva_p_mV,i_p,eamp_p,v_m,pp_m_mV,deriva_m_mV,i_m,eamp_m,segundos,trilho_p_min,trilho_m_max,p12,vcc_pp_mV
+20.0,0.41626,2.5,19.849,0.243,0.1,2.5,1.45,-19.2653,0.245,-0.1,2.5,-1.444,10.3,nan,nan,nan,nan

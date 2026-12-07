@@ -1,0 +1,113 @@
+# Calibração de tensão e corrente das duas saídas e precisão resultante.
+# O modelo tem erros de ganho de 2 a 5 %, offsets e não linearidade.
+run 2000
+echo "--- Antes de calibrar: 12 V pedidos"
+keys A 1200 1200 2000 2000
+run 2100
+key C
+run 3000
+lcd
+state
+
+echo "--- Calibração de tensão CH1 (D, 2, 1)"
+key C
+keys D 2
+expect "1V+ 2V- 3I+ 4I-"
+key 1
+expect "V+ cal: no load!"
+key #
+run 2500
+lcd
+expect "DMM:__.___V #:ok"
+dmm 0
+run 2500
+dmm 0
+run 2500
+dmm 0
+run 2500
+dmm 0
+run 2500
+dmm 0
+run 2500
+lcd
+dmm 0
+expect "Voltage cal"
+run 2500
+expect "1V+ 2V- 3I+ 4I-"
+
+echo "--- Calibração de tensão CH2"
+keys 2 #
+run 2500
+expect "V- 1/6"
+dmm 1
+run 2500
+dmm 1
+run 2500
+dmm 1
+run 2500
+dmm 1
+run 2500
+dmm 1
+run 2500
+dmm 1
+expect "Voltage cal"
+run 2500
+
+echo "--- Calibração de corrente CH1: sem carga a 5 V e 40 V (modo comum), depois 5 ohm a 5 V"
+keys * *
+keys A 0500 0500 3000 3000
+run 2100
+load 0 1e9
+load 1 1e9
+keys D 2 3
+expect "I+ cal: no load!"
+key #
+run 500
+lcd
+expect "I+ no load ~05V"
+run 6000
+lcd
+expect "I+ load+ammeter"
+load 0 5
+load 1 5
+key #
+run 3500
+lcd
+state
+amm 0
+expect "Current cal"
+run 2500
+
+echo "--- Calibração de corrente CH2"
+load 1 1e9
+key 4
+expect "I- cal: no load!"
+key #
+run 6500
+expect "I- load+ammeter"
+load 1 5
+key #
+run 3500
+amm 1
+expect "Current cal"
+run 2500
+keys * *
+
+echo "--- Limites e SET que devem sobreviver à atualização"
+keys D 2 6
+keys 0100 4000 2500
+run 2500
+expect "1V+ 2V- 3I+ 4I-"
+keys * *
+keys A 1234 0987 1500 0800
+run 2100
+lcd
+keys D 5
+key 1
+key #
+keys 020
+run 1600
+key *
+run 100
+lcd
+eeprom save tests/dados/eeprom_v7.bin

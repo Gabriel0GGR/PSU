@@ -1,0 +1,12 @@
+* vel base5
+.include /root/projetos/PSU/sim/spice/vel/c_base5.cir
+.option rshunt=1e12 reltol=1e-3
+.ic v(p50v)=42 v(m50v)=-42 v(p12v)=12 v(m12v)=-12 v(vcc)=5
+.param duty_p=0.4 duty_m=0.4 on_level=5
+.tran 2u 0.005 0 5u
+.save v(n00013)
+.control
+run
+meas tran vp AVG v(n00013) from=0.004 to=0.005
+.endc
+.end

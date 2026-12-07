@@ -1,1 +1,16 @@
 .pio
+sim/sim
+sim/spice/psu_fix.cir
+__pycache__/
+sim/spice/var_*/
+sim/spice/ripple/p_*.cir
+
+# dados das simulações do Qucs-S (centenas de MB; refazer com qucs/testes_qucs.py)
+*.dat.ngspice
+*.raw
+qucs/simulacoes/perfil/
+
+# saídas temporárias das simulações e do grafo do graphify
+*.log
+sim/spice/tmp*.cir
+graphify-out/

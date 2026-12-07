@@ -1,0 +1,324 @@
+* Qucs 26.1.1  /root/projetos/PSU/qucs/PSU - completo.sch
+.INCLUDE "/usr/share/qucs-s/xspice_cmlib/include/ngspice_mathfunc.inc"
+.INCLUDE "/usr/share/qucs-s/library/BJT_Darlington/DarlingtonTIP14X.cir"
+.INCLUDE "/usr/share/qucs-s/spicelibrary/spdt.cir"
+.INCLUDE "/root/projetos/PSU/qucs/pwm_rampa.lib"
+.INCLUDE "/root/projetos/PSU/qucs/reguladores.lib"
+.INCLUDE "/root/projetos/PSU/qucs/salvar_completo.inc"
+
+.SUBCKT BJT_Darlington_TIP147  gnd _net0 _net1 _net2 
+XX1  _net0 _net1 _net2 TIP147 
+.ENDS
+  
+
+.SUBCKT SpiceOpamp_LM324 	gnd 1 2 3 4 5
+*
+C1   11 12 5.544E-12
+C2    6  7 20.00E-12
+DC    5 53 DX
+DE   54  5 DX
+DLP  90 91 DX
+DLN  92 90 DX
+DP    4  3 DX
+EGND 99  0 POLY(2) (3,0) (4,0) 0 .5 .5
+FB    7 99 POLY(5) VB VC VE VLP VLN 0 15.91E6 -20E6 20E6 20E6 -20E6
+GA    6  0 11 12 125.7E-6
+GCM   0  6 10 99 7.067E-9
+IEE   3 10 DC 10.04E-6
+HLIM 90  0 VLIM 1K
+Q1   11  2 13 QX
+Q2   12  1 14 QX
+R2    6  9 100.0E3
+RC1   4 11 7.957E3
+RC2   4 12 7.957E3
+RE1  13 10 2.773E3
+RE2  14 10 2.773E3
+REE  10 99 19.92E6
+RO1   8  5 50
+RO2   7 99 50
+RP    3  4 30.31E3
+VB    9  0 DC 0
+VC 3 53 DC 2.100
+VE   54  4 DC .6
+VLIM  7  8 DC 0
+VLP  91  0 DC 40
+VLN   0 92 DC 40
+.MODEL DX D(IS=800.0E-18)
+.MODEL QX PNP(IS=800.0E-18 BF=250)
+.ENDS 
+  
+
+.SUBCKT Z_Diodes_1N4742A  gnd  _net1 _net2
+DD1 _net2 _net1 DMOD_D1 
+.MODEL DMOD_D1 D(Is=34.3p Rs=0.62 N=1.1 Cj0=94.2p Vj=1 M=0.33 Tt=50.1n) 
+DDZ _net1 _net3 DMOD_DZ 
+.MODEL DMOD_DZ D(Is=6.87f Rs=0.55 N=1.49 M=0.5 Cj0=1e-14 Vj=0.7) 
+VdcVZ _net3 _net2 DC 10.9
+.ENDS
+
+
+.SUBCKT Z_Diodes_1N4733A  gnd  _net1 _net2
+DD1 _net2 _net1 DMOD_D1 
+.MODEL DMOD_D1 D(Is=80.8p Rs=0.62 N=1.1 Cj0=189p Vj=0.75 M=0.33 Tt=50.1n) 
+DDZ _net1 _net3 DMOD_DZ 
+.MODEL DMOD_DZ D(Is=16.2f Rs=0.296 N=1.87 M=0.5 Cj0=1e-14 Vj=0.7) 
+VdcVZ _net3 _net2 DC 3.69
+.ENDS
+
+
+.SUBCKT BJT_Darlington_TIP142  gnd _net0 _net1 _net2 
+XX1  _net0 _net1 _net2 TIP142 
+.ENDS
+  
+
+
+* TL431 Current Regulator
+.subckt nTL431 CATHODE ANODE REF
+Q1 N004 N003 N001 0 P
+Q2 ANODE N002 N001 0 P
+Q3 CATHODE N005 ANODE 0 N
+R1 N002 ANODE 600k
+R2 REF N002 648k
+I1 CATHODE N001 5u
+V1 N003 ANODE 1.2V
+Q4 CATHODE N004 N005 0 N
+R6 N004 ANODE 640k
+.model N NPN(BF=250 Cje=.5p Cjc=.5p Rb=500)
+.model P PNP(BF=120 Cje=.3p Cjc=1.5p Rb=250)
+.ends TL431
+
+.SUBCKT VoltageReferences_TL431  gnd _net0 _net1 _net2 
+X1 _net0 _net1 _net2 nTL431
+.ENDS
+  
+.IC v(Vp50) = 44
+.IC v(Vn50) = -44
+.IC v(Vin7812) = 14
+.IC v(Vin7912) = -14
+.IC v(Vp12) = 12
+.IC v(Vn12) = -12
+.IC v(Vcc) = 5
+.OPTION rshunt = 1e12
+R1 PWMP _net0  1K tc1=0.0 tc2=0.0 
+C3 0 _net0  4.7U 
+R57 _net0 CVP  1K tc1=0.0 tc2=0.0 
+C8 0 CVP  4.7U 
+XQ11 0 PSP _net1 _net2 BJT_Darlington_TIP147
+XQ1 0 PSP _net3 _net4 BJT_Darlington_TIP147
+R63 Vp50 _net2  0.33 tc1=0.0 tc2=0.0 
+R64 Vp50 _net4  0.33 tc1=0.0 tc2=0.0 
+R5 PSP VLP  0.1 tc1=0.0 tc2=0.0 
+C26 _net5 VLP  680U 
+RC26 0 _net5  0.05 tc1=0.0 tc2=0.0 
+R77 PSP Vn50  1K tc1=0.0 tc2=0.0 
+R28 _net6 _net1  22K tc1=0.0 tc2=0.0 
+R61 _net6 _net3  22K tc1=0.0 tc2=0.0 
+Q3 _net6 _net7 _net8 QMOD_Q3 AREA=1
+.MODEL QMOD_Q3 npn (Is=2.3985E-13 Nf=1 Nr=1.007 Ikf=1.1863 Ikr=0.1445 Vaf=98.5 Var=7.46 Ise=1.0471E-14 Ne=1.2 Isc=1.9314E-11 Nc=1.45 Bf=244.9 Br=78.11 Rbm=0.001 Irb=0.031 Rc=0.01 Re=0.0832 Rb=2.14 Cje=2.92702E-10 Vje=0.67412 Mje=0.33 Cjc=4.8831E-11 Vjc=0.5258 Mjc=0.3928 Xcjc=0.5287 Cjs=0 Vjs=0.75 Mjs=0 Fc=0.5 Tf=0 Xtf=0 Vtf=0 Itf=0 Tr=0 Kf=0 Af=1 Ptf=0 Xtb=1.1398 Xti=3 Eg=1.2105 Tnom=26.85 )
+R54 0 _net8  1K tc1=0.0 tc2=0.0 
+C5 0 _net7  100P 
+R27 _net9 _net7  47K tc1=0.0 tc2=0.0 
+XU2C 0 CVP FBP Vp12 Vn12 _net9 SpiceOpamp_LM324
+C28 FBP _net10  1N 
+R72 _net10 _net9  150K tc1=0.0 tc2=0.0 
+R23 FBP VLP  47K tc1=0.0 tc2=0.0 
+R24 0 FBP  5.6K tc1=0.0 tc2=0.0 
+XD16 0 FBP 0 Z_Diodes_1N4742A
+R7 _net11 PSP  47K tc1=0.0 tc2=0.0 
+R9 0 _net11  5.6K tc1=0.0 tc2=0.0 
+XD14 0 _net11 0 Z_Diodes_1N4742A
+R8 _net12 VLP  47K tc1=0.0 tc2=0.0 
+RRV1_1 _net13 _net12 R='(1K)*(0.24)/(240.0)'
+RRV1_2 _net12 _net12 R='(1K)*(1.0-(0.24)/(240.0))'
+R10 0 _net13  5.6K tc1=0.0 tc2=0.0 
+XD12 0 _net13 0 Z_Diodes_1N4742A
+XU2A 0 _net14 _net15 Vp12 Vn12 _net16 SpiceOpamp_LM324
+R13 _net11 _net14  1K tc1=0.0 tc2=0.0 
+R11 _net14 0  750K tc1=0.0 tc2=0.0 
+R14 _net13 _net15  1K tc1=0.0 tc2=0.0 
+R12 _net15 _net16  750K tc1=0.0 tc2=0.0 
+R3 _net16 CP  1K tc1=0.0 tc2=0.0 
+XD1 0 CP 0 Z_Diodes_1N4733A
+R34 _net17 VLP  56K tc1=0.0 tc2=0.0 
+RRV5_1 _net18 _net17 R='(1K)*(120)/(240.0)'
+RRV5_2 _net17 _net17 R='(1K)*(1.0-(120)/(240.0))'
+R35 0 _net18  5.6K tc1=0.0 tc2=0.0 
+XD3 0 _net18 0 Z_Diodes_1N4742A
+XU4A 0 _net18 _net19 Vp12 Vn12 _net19 SpiceOpamp_LM324
+R39 _net19 FVP1  1K tc1=0.0 tc2=0.0 
+XD5 0 FVP1 0 Z_Diodes_1N4733A
+R41 _net20 VLP  15K tc1=0.0 tc2=0.0 
+RRV7_1 _net21 _net20 R='(1K)*(120)/(240.0)'
+RRV7_2 _net20 _net20 R='(1K)*(1.0-(120)/(240.0))'
+R42 0 _net21  5.6K tc1=0.0 tc2=0.0 
+XD7 0 _net21 0 Z_Diodes_1N4742A
+XU4C 0 _net21 _net22 Vp12 Vn12 _net22 SpiceOpamp_LM324
+R46 _net22 FVP2  1K tc1=0.0 tc2=0.0 
+XD9 0 FVP2 0 Z_Diodes_1N4733A
+XRL1 _net23 VLP 0 RLY 0 spdt vt=6.2 vh=2.2 ron=0.1 roff=1E9
+RL1_coil 0 RLY  240 tc1=0.0 tc2=0.0 
+D18 0 RLY DMOD_D18 AREA=1.0
+.MODEL DMOD_D18 D (Is=76.9P N=1.45 Cj0=26.5P M=0.333 Vj=0.7 Fc=0.5 Rs=42M Tt=4.32U Kf=0.0 Af=1.0 Bv=1K Ibv=5U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+R52 _net24 _net23  16 tc1=0.0 tc2=0.0 
+Vtest_p _net24 0 DC 0
+R2 PWMN _net25  1K tc1=0.0 tc2=0.0 
+C4 0 _net25  4.7U 
+R60 _net25 CVN  1K tc1=0.0 tc2=0.0 
+C10 0 CVN  4.7U 
+XQ12 0 PSN _net26 _net27 BJT_Darlington_TIP142
+XQ2 0 PSN _net28 _net29 BJT_Darlington_TIP142
+R66 Vn50 _net27  0.33 tc1=0.0 tc2=0.0 
+R65 Vn50 _net29  0.33 tc1=0.0 tc2=0.0 
+R6 PSN VLN  0.1 tc1=0.0 tc2=0.0 
+C27 _net30 VLN  680U 
+RC27 0 _net30  0.05 tc1=0.0 tc2=0.0 
+R78 PSN Vp50  1K tc1=0.0 tc2=0.0 
+R30 _net31 _net26  22K tc1=0.0 tc2=0.0 
+R62 _net31 _net28  22K tc1=0.0 tc2=0.0 
+Q4 _net31 _net32 _net33 QMOD_Q4 AREA=1
+.MODEL QMOD_Q4 pnp (Is=2.9537E-13 Nf=1 Nr=1.021 Ikf=1.0993 Ikr=0.1 Vaf=137 Var=8.41 Ise=1.8002E-13 Ne=1.5 Isc=7.0433P Nc=1.38 Bf=201.4 Br=23.765 Rbm=0.01 Irb=0.011 Rc=0.01 Re=0.1109 Rb=1.98 Cje=2.1982E-10 Vje=0.7211 Mje=0.3685 Cjc=6.8291E-11 Vjc=0.5499 Mjc=0.3668 Xcjc=0.5287 Cjs=0 Vjs=0.75 Mjs=0 Fc=0.5 Tf=0 Xtf=0 Vtf=0 Itf=0 Tr=0 Kf=0 Af=1 Ptf=0 Xtb=1.4883 Xti=3 Eg=1.2343 Tnom=26.85 )
+R71 0 _net33  1K tc1=0.0 tc2=0.0 
+C11 0 _net32  100P 
+R29 _net34 _net32  47K tc1=0.0 tc2=0.0 
+XU2D 0 0 FBN Vp12 Vn12 _net34 SpiceOpamp_LM324
+C29 FBN _net35  1N 
+R73 _net35 _net34  150K tc1=0.0 tc2=0.0 
+R25 FBN VLN  47K tc1=0.0 tc2=0.0 
+R26 0 FBN  5.6K tc1=0.0 tc2=0.0 
+XD17 0 0 FBN Z_Diodes_1N4742A
+R67 FBN CVN  3.0K tc1=0.0 tc2=0.0 
+R16 _net36 VLN  47K tc1=0.0 tc2=0.0 
+RRV2_1 _net37 _net36 R='(1K)*(0.24)/(240.0)'
+RRV2_2 _net36 _net36 R='(1K)*(1.0-(0.24)/(240.0))'
+R18 0 _net37  5.6K tc1=0.0 tc2=0.0 
+XD13 0 0 _net37 Z_Diodes_1N4742A
+R15 _net38 PSN  47K tc1=0.0 tc2=0.0 
+R17 0 _net38  5.6K tc1=0.0 tc2=0.0 
+XD15 0 0 _net38 Z_Diodes_1N4742A
+XU2B 0 _net39 _net40 Vp12 Vn12 _net41 SpiceOpamp_LM324
+R21 _net37 _net39  1K tc1=0.0 tc2=0.0 
+R19 _net39 0  750K tc1=0.0 tc2=0.0 
+R22 _net38 _net40  1K tc1=0.0 tc2=0.0 
+R20 _net40 _net41  750K tc1=0.0 tc2=0.0 
+R4 _net41 CN  1K tc1=0.0 tc2=0.0 
+XD2 0 CN 0 Z_Diodes_1N4733A
+R36 _net42 VLN  56K tc1=0.0 tc2=0.0 
+RRV6_1 _net42 _net43 R='(1K)*(120)/(240.0)'
+RRV6_2 _net43 _net42 R='(1K)*(1.0-(120)/(240.0))'
+XD4 0 0 _net43 Z_Diodes_1N4742A
+R37 _net43 _net44  5.6K tc1=0.0 tc2=0.0 
+XU4B 0 0 _net44 Vp12 Vn12 _net45 SpiceOpamp_LM324
+R38 _net44 _net45  5.6K tc1=0.0 tc2=0.0 
+R40 _net45 FVN1  1K tc1=0.0 tc2=0.0 
+XD6 0 FVN1 0 Z_Diodes_1N4733A
+R43 _net46 VLN  15K tc1=0.0 tc2=0.0 
+RRV8_1 _net46 _net47 R='(1K)*(120)/(240.0)'
+RRV8_2 _net47 _net46 R='(1K)*(1.0-(120)/(240.0))'
+XD8 0 0 _net47 Z_Diodes_1N4742A
+R44 _net47 _net48  5.6K tc1=0.0 tc2=0.0 
+XU4D 0 0 _net48 Vp12 Vn12 _net49 SpiceOpamp_LM324
+R45 _net48 _net49  5.6K tc1=0.0 tc2=0.0 
+R47 _net49 FVN2  1K tc1=0.0 tc2=0.0 
+XD10 0 FVN2 0 Z_Diodes_1N4733A
+XRL2 _net50 VLN 0 RLY 0 spdt vt=6.2 vh=2.2 ron=0.1 roff=1E9
+RL2_coil 0 RLY  240 tc1=0.0 tc2=0.0 
+D19 0 RLY DMOD_D19 AREA=1.0
+.MODEL DMOD_D19 D (Is=76.9P N=1.45 Cj0=26.5P M=0.333 Vj=0.7 Fc=0.5 Rs=42M Tt=4.32U Kf=0.0 Af=1.0 Bv=1K Ibv=5U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+R53 _net51 _net50  16 tc1=0.0 tc2=0.0 
+Vtest_m _net51 0 DC 0
+R_pwm_p _net52 PWMP  25 tc1=0.0 tc2=0.0 
+R_pwm_m _net53 PWMN  25 tc1=0.0 tc2=0.0 
+XX_pwm  _net52 0 _net53 PWM_MEDIA 
+V_on _net54 0 DC 5
+R_on _net54 ON  25 tc1=0.0 tc2=0.0 
+R68 ON _net55  4.7K tc1=0.0 tc2=0.0 
+Q13 _net56 _net55 0 QMOD_Q13 AREA=1.0
+.MODEL QMOD_Q13 npn (Is=1E-14 Nf=1 Nr=1 Ikf=0.3 Ikr=0 Vaf=100 Var=0 Ise=0 Ne=1.5 Isc=0 Nc=2 Bf=200 Br=3 Rbm=0 Irb=0 Rc=3 Re=1 Rb=10 Cje=25E-12 Vje=0.75 Mje=0.33 Cjc=8E-12 Vjc=0.75 Mjc=0.33 Xcjc=1.0 Cjs=0 Vjs=0.75 Mjs=0 Fc=0.5 Tf=400E-12 Xtf=3 Vtf=0.0 Itf=2 Tr=100E-9 Kf=0.0 Af=1.0 Ptf=0.0 Xtb=0.0 Xti=3.0 Eg=1.11 Tnom=26.85 )
+R69 _net56 _net57  4.7K tc1=0.0 tc2=0.0 
+R70 _net57 Vp12  10K tc1=0.0 tc2=0.0 
+Q14 RLY _net57 Vp12 QMOD_Q14 AREA=1.0
+.MODEL QMOD_Q14 pnp (Is=1E-14 Nf=1 Nr=1 Ikf=0.3 Ikr=0 Vaf=120 Var=0 Ise=0 Ne=1.5 Isc=0 Nc=2 Bf=250 Br=3 Rbm=0 Irb=0 Rc=3 Re=1 Rb=10 Cje=30E-12 Vje=0.75 Mje=0.33 Cjc=8E-12 Vjc=0.75 Mjc=0.33 Xcjc=1.0 Cjs=0 Vjs=0.75 Mjs=0 Fc=0.5 Tf=400E-12 Xtf=3 Vtf=2 Itf=1 Tr=100E-9 Kf=0.0 Af=1.0 Ptf=0.0 Xtb=0.0 Xti=3.0 Eg=1.11 Tnom=26.85 )
+XU7 0 AREF 0 _net58 VoltageReferences_TL431
+R74 AREF Vcc  470 tc1=0.0 tc2=0.0 
+R75 _net58 AREF  6.49K tc1=0.0 tc2=0.0 
+R76 0 _net58  10K tc1=0.0 tc2=0.0 
+C7 0 AREF  100N 
+R_avcc 0 AREF  32K tc1=0.0 tc2=0.0 
+VPp _net59 0 DC 0 SIN(0 50 60 0 0 0) AC 50 ACPHASE 0
+RwPp _net59 _net60  1 tc1=0.0 tc2=0.0 
+LwPp _net60 _net61  0.5M 
+RdPp _net60 _net61  1K tc1=0.0 tc2=0.0 
+DP1a _net61 Vp50 DMOD_DP1a AREA=1.0
+.MODEL DMOD_DP1a D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+DP1b _net62 Vp50 DMOD_DP1b AREA=1.0
+.MODEL DMOD_DP1b D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C116 0 Vp50  330N 
+C118 0 Vp50  10000U 
+C120 0 Vp50  4.7U 
+C122 0 Vp50  10000U 
+C124 0 Vp50  4.7U 
+VCp _net63 0 DC 0 SIN(0 16 60 0 0 0) AC 16 ACPHASE 0
+RwCp _net63 _net64  3 tc1=0.0 tc2=0.0 
+LwCp _net64 _net65  2M 
+RdCp _net64 _net65  1K tc1=0.0 tc2=0.0 
+DC1a _net65 Vin7812 DMOD_DC1a AREA=1.0
+.MODEL DMOD_DC1a D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+DC1b _net66 Vin7812 DMOD_DC1b AREA=1.0
+.MODEL DMOD_DC1b D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C101 0 Vin7812  330N 
+C103 0 Vin7812  10000U 
+C105 0 Vin7812  7U 
+C107 0 Vin7812  7U 
+XU101  Vin7812 Vp12 0 REG7812 
+D103 Vp12 Vin7812 DMOD_D103 AREA=1.0
+.MODEL DMOD_D103 D (Is=76.9P N=1.45 Cj0=26.5P M=0.333 Vj=0.7 Fc=0.5 Rs=42M Tt=4.32U Kf=0.0 Af=1.0 Bv=1K Ibv=5U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C109 0 Vp12  1000U 
+C111 0 Vp12  7U 
+C113 0 Vp12  7U 
+XU103  Vp12 Vcc 0 REG7805 
+D105 Vcc Vp12 DMOD_D105 AREA=1.0
+.MODEL DMOD_D105 D (Is=76.9P N=1.45 Cj0=26.5P M=0.333 Vj=0.7 Fc=0.5 Rs=42M Tt=4.32U Kf=0.0 Af=1.0 Bv=1K Ibv=5U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C114 0 Vcc  1000U 
+C115 0 Vcc  7U 
+VPn _net67 0 DC 0 SIN(0 50 60 0 0 180) AC 50 ACPHASE 180
+RwPn _net67 _net68  1 tc1=0.0 tc2=0.0 
+LwPn _net68 _net62  0.5M 
+RdPn _net68 _net62  1K tc1=0.0 tc2=0.0 
+DP3a Vn50 _net61 DMOD_DP3a AREA=1.0
+.MODEL DMOD_DP3a D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+DP3b Vn50 _net62 DMOD_DP3b AREA=1.0
+.MODEL DMOD_DP3b D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C117 0 Vn50  330N 
+C119 0 Vn50  10000U 
+C121 0 Vn50  4.7U 
+C123 0 Vn50  10000U 
+C125 0 Vn50  4.7U 
+VCn _net69 0 DC 0 SIN(0 16 60 0 0 180) AC 16 ACPHASE 180
+RwCn _net69 _net70  3 tc1=0.0 tc2=0.0 
+LwCn _net70 _net66  2M 
+RdCn _net70 _net66  1K tc1=0.0 tc2=0.0 
+DC3a Vin7912 _net65 DMOD_DC3a AREA=1.0
+.MODEL DMOD_DC3a D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+DC3b Vin7912 _net66 DMOD_DC3b AREA=1.0
+.MODEL DMOD_DC3b D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C102 0 Vin7912  330N 
+C104 0 Vin7912  10000U 
+C106 0 Vin7912  7U 
+C108 0 Vin7912  7U 
+XU102  Vin7912 Vn12 0 REG7912 
+D104 Vin7912 Vn12 DMOD_D104 AREA=1.0
+.MODEL DMOD_D104 D (Is=76.9P N=1.45 Cj0=26.5P M=0.333 Vj=0.7 Fc=0.5 Rs=42M Tt=4.32U Kf=0.0 Af=1.0 Bv=1K Ibv=5U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C110 0 Vn12  1000U 
+C112 0 Vn12  7U 
+
+
+.control
+
+tran 4.54545e-05 1 0 
+write spice4qucs.tr1.plot v(AREF) v(CN) v(CP) v(CVN) v(CVP) v(FBN) v(FBP) v(FVN1) v(FVN2) v(FVP1) v(FVP2) v(ON) v(PSN) v(PSP) v(PWMN) v(PWMP) v(RLY) v(VLN) v(VLP) v(Vcc) v(Vin7812) v(Vin7912) v(Vn12) v(Vn50) v(Vp12) v(Vp50) i(Vtest_m) i(Vtest_p)
+destroy all
+reset
+
+exit
+.endc
+.END

@@ -1,0 +1,34 @@
+# Diagnóstico do ruído do ADC (CAL -> 7): quantos códigos cada entrada varia em ~1 s.
+# Mostra na placa se o ruído natural basta para a leitura de 14 bits (2 ou mais = basta).
+run 2000
+keys A 1200 1200 1000 1000
+run 2100
+load 0 100
+load 1 100
+key C
+run 3000
+
+echo "--- Sem ruído no modelo: leituras presas (0 em tudo)"
+noise 0
+keys D 2
+expect "5RST 6LIM 7ADC *"
+key 7
+run 2500
+lcd
+expect "C+0 C-0 A+0 A-0"
+# (a escala baixa pode mostrar 1: a saída anda ~3 mV com a malha e o dither do PWM e, perto de uma
+# transição de código, isso já troca 1 código; por isso o critério é 2 ou mais)
+expectrelay 1
+
+echo "--- Com o ruído do modelo (~1 passo): as entradas variam"
+noise 1
+run 2500
+lcd
+expectnot "C+0"
+expectnot "A+0"
+expectnot "B+0"
+
+echo "--- * volta ao menu de calibração; a saída continua ligada"
+key *
+expect "1V+ 2V- 3I+ 4I-"
+expectrelay 1

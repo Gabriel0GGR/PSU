@@ -1,0 +1,17 @@
+* escalas de tensão, circuito atual, saída ~12 V
+.include depois_aberto.cir
+.option rshunt=1e12
+.param duty_p=0.2553191489361702 duty_m=0.2553191489361702 on_level=5
+.ic v(ctrl_p)=1.276595744680851 v(ctrl_m)=1.276595744680851 v(n00141)=1.276595744680851 v(n00151)=1.276595744680851 v(n_r80)=1.276595744680851 v(n_r67)=1.276595744680851
+.tran 5u 0.25 0 20u
+.save v(n00013) v(n00015) v(v1_p) v(v1_m) v(v2_p) v(v2_m)
+.control
+run
+meas tran vp AVG v(n00013) from=0.2 to=0.25
+meas tran vm AVG v(n00015) from=0.2 to=0.25
+meas tran a1p AVG v(v1_p) from=0.2 to=0.25
+meas tran a1m AVG v(v1_m) from=0.2 to=0.25
+meas tran a2p AVG v(v2_p) from=0.2 to=0.25
+meas tran a2m AVG v(v2_m) from=0.2 to=0.25
+.endc
+.end

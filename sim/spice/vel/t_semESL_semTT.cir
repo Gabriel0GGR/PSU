@@ -1,0 +1,12 @@
+* vel semESL_semTT
+.include /root/projetos/PSU/sim/spice/vel/c_semESL_semTT.cir
+.option rshunt=1e12 reltol=1e-3
+.ic v(p50v)=42 v(m50v)=-42 v(xctl.in_p)=14 v(xctl.in_m)=-14 v(p12v)=12 v(m12v)=-12 v(vcc)=5
+.param duty_p=0.4 duty_m=0.4 on_level=5
+.tran 2u 0.02 0 5u
+.save v(n00013)
+.control
+run
+meas tran vp AVG v(n00013) from=0.015 to=0.02
+.endc
+.end

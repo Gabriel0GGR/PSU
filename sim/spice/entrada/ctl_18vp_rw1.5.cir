@@ -1,0 +1,34 @@
+* teste do módulo de entrada isolado
+.include ../fonte_entrada.lib
+Xpot p50v m50v 0 FONTE_POTENCIA
+Xctl p12v m12v vcc 0 FONTE_CONTROLE VP=18 RW=1.5
+* cargas: 2,5 A em cada trilho de potência; controle estimado
+Ip p50v 0 2.5
+Im 0 m50v 2.5
+I12 p12v 0 0.15
+Im12 0 m12v 0.02
+I5 vcc 0 0.1
+.tran 10u 0.6 0 20u
+.control
+run
+meas tran p50_med AVG v(p50v) from=0.5 to=0.6
+meas tran p50_min MIN v(p50v) from=0.5 to=0.6
+meas tran p50_pp PP v(p50v) from=0.5 to=0.6
+meas tran m50_med AVG v(m50v) from=0.5 to=0.6
+meas tran m50_max MAX v(m50v) from=0.5 to=0.6
+meas tran m50_pp PP v(m50v) from=0.5 to=0.6
+meas tran inp_min MIN v(xctl.in_p) from=0.5 to=0.6
+meas tran inm_max MAX v(xctl.in_m) from=0.5 to=0.6
+meas tran p12_med AVG v(p12v) from=0.5 to=0.6
+meas tran p12_pp PP v(p12v) from=0.5 to=0.6
+meas tran m12_med AVG v(m12v) from=0.5 to=0.6
+meas tran m12_pp PP v(m12v) from=0.5 to=0.6
+meas tran vcc_med AVG v(vcc) from=0.5 to=0.6
+meas tran vcc_pp PP v(vcc) from=0.5 to=0.6
+let iw = i(v.xpot.xa.v1)
+meas tran iwind_rms RMS iw from=0.5 to=0.6
+meas tran iwind_pico MAX iw from=0.5 to=0.6
+let iwc = i(v.xctl.xa.v1)
+meas tran iwc_rms RMS iwc from=0.5 to=0.6
+.endc
+.end

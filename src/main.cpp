@@ -1,152 +1,106 @@
-#ifndef F_CPU
-#define F_CPU 20000000UL
-#endif
+// Fonte de bancada simétrica - firmware do ATmega328P.
+//
+// O loop principal nunca bloqueia: o ADC roda por interrupção e entrega um
+// quadro de medidas a cada ~8 ms; a malha de controle roda a cada 8 ms, sempre
+// com um quadro novo; a EEPROM é gravada aos poucos; o teclado é varrido por
+// tempo e a interface é uma máquina de estados (ui.cpp).
+//
+// Watchdog: se o loop travar ou o ADC parar de entregar quadros, o chip reinicia
+// e a saída desliga (setup() abre o relé e solta os PWMs).
 
-#include <avr/io.h>
-#include <avr/interrupt.h>
 #include <Arduino.h>
-#include <EEPROM.h>
+#include <avr/wdt.h>
 
-#include <shift.h>
-#include <display.h>
-#include <set.h>
-#include <show.h>
-#include <power.h>
-#include <settings.h>
+#include "adc.h"
+#include "config.h"
+#include "control.h"
+#include "display.h"
+#include "keypad.h"
+#include "program.h"
+#include "store.h"
+#include "ui.h"
 
-//void shift(int a);
-//void display(unsigned int a);
-//void set();
-//void show();
-//void power();
-//void settings();
-//void storage(unsigned int a, int b);
-//void pwm();
+// Depois de um reinício pelo watchdog ele continua ligado, com o menor tempo (16 ms): desliga
+// antes de tudo, senão o chip reiniciaria de novo durante a partida (sem bootloader que o faça)
+void wdtOff() __attribute__((naked, used, section(".init3")));
+void wdtOff()
+{
+    MCUSR = 0;
+    wdt_disable();
+}
 
-unsigned int SetV1=0, SetV2=0, SetI1=0, SetI2=0, I1=0, I2=0, V1=0, V2=0;
+// Sem quadro novo do ADC por mais que isto, o watchdog deixa de ser alimentado
+static const uint16_t FRAME_TIMEOUT_MS = 100;
+static uint32_t lastFrame = 0;
 
 void setup()
 {
-  //Serial.begin(230400);
-  using Display::print;
-  using Display::newln;
-  DDRB = 0b111111; //(1 << DDB0) | (1 << DDB1) | (1 << DDB2) | (1 << DDB3) | (1 << DDB4) | (1 << DDB5); //Configura pinos de saída do PORTB
-  DDRC = 0b000000; //(0 << DDC0) | (0 << DDC1) | (0 << DDC2) | (0 << DDC3) | (0 << DDC4) | (0 << DDC5); //Configura pinos de entrada do PORTC
-  DDRD = 0b11110000; //(0 << DDD0) | (0 << DDD1) | (0 << DDD2) | (0 << DDD3) | (1 << DDD4) | (1 << DDD5) | (1 << DDD6) | (1 << DDD7); //Configura pinos de entrada e saída do PORTD
-  EICRA = (1 << ISC11); //Configura as interrupções
-  EIMSK = (1 << INT1); //Ativa as interrupções
-  ICR1 = 0x0FFF; //Configura TOP para 12 bits
-  OCR1A = 0; //Zera registrador do Timer 1 do PWM 1
-  OCR1B = 0; //Zera registrador do Timer 1 do PWM 2
-  OCR2A = 200; //Zera registrador do Timer 2 do PWM 3
-  TCCR1A = (1 << COM1A1) | (1 << COM1B1) | (1 << WGM11); //Configura PWMs e modo do Timer 1
-  TCCR1B = (1 << WGM13) | (1 << WGM12) | (1 << CS10); //Configura modo e prescaler do Timer 1
-  TCCR2A = (1 << COM2A1) | (1 << COM2A0) | (1 << WGM21) | (1 << WGM20); //Configura PWMs e modo do Timer 2
-  TCCR2B = (1 << CS20); //Configura prescaler do Timer 2
-  PORTD |= (1 << PORTD0) | (1 << PORTD1) | (1 << PORTD2) | (1 << PORTD3); //Ativa pull up do PORTD
-  PORTC = 0x00; //Desabilita pull up PORTC
-  ADMUX = 0x00; //Habilita AREF e ajusta ADC à direita
-  ADCSRA = 0b10001111; //Configura interrupção e prescaler do ADC
-  ADCSRB = 0x00; //Habilita conversão contínua no ADC
-  DIDR0 = 0xFF; //Desativa o PORTC como entrada digital
-  //Inicialização do display:
-  Display::init();
-  //Imprimi o menu inicial:
-  print("  Power Supply");
-  newln();
-  print("Gabriel Devices");
-  ADCSRA |= (1 << ADSC); //Inicia conversões do ADC
-  sei(); //Habilita as interrupções globais
-}
+    DDRB = 0b00111111;  // PB0..PB5 saídas (PWMs, contraste, 74HC595)
+    DDRC = 0;           // entradas analógicas
+    DDRD = 0b11110000;  // PD4..PD7 saídas, PD0..PD3 colunas do teclado
+    PORTB = 0;
+    PORTC = 0;
+    PORTD = 0b00001111; // pull-up nas colunas do teclado
 
-ISR(INT1_vect) //Interrupção INT1
-{
-  EIMSK&=~(1 << INT1); //Desativa interrupção INT1
-  shift(3);
-  shift(0);
-  if(!(PIND&(1 << PIND3)))
-  {
-    set(); //Entra no menu SET
-  }
-  else
-  {
-    shift(0);
-    if(!(PIND&(1 << PIND3)))
-    {
-      show(); //Entra no menu SHOW
-    }
-    else
-    {
-      shift(0);
-      if(!(PIND&(1 << PIND3)))
-      {
-        power(); //Entra no menu POWER
-      }
-      else
-      {
-        shift(0);
-        if(!(PIND&(1 << PIND3)))
-        {
-          settings(); //Entra no menu SETTINGS
-        }
-      }
-    }
-  }
-  PORTD&=~(1 << PORTD5);
-  shift(-3);
-  EIMSK=(1 << INT1); //Habilita a interrupção INT1
-}
+    Store::load();
+    Poh::load();
 
-ISR(ADC_vect)
-{
-  switch(ADMUX)
-  {
-    case 0:
-      storage(123, ADC);
-      ADMUX=1;
-    break;
-    case 1:
-      storage(124, ADC);
-      ADMUX=2;
-    break;
-    case 2:
-      storage(125, ADC);
-      ADMUX=3;
-    break;
-    case 3:
-      storage(126, ADC);
-      ADMUX=4;
-    break;
-    case 4:
-      storage(127, ADC);
-      ADMUX=5;
-    break;
-    case 5:
-      storage(128, ADC);
-      ADMUX=0;
-    break;
-  }
-  ADCSRA |= (1 << ADSC);
+    // Segurar '*' ao ligar restaura o contraste de fábrica (caso um valor
+    // gravado tenha deixado o display ilegível).
+    if (Keypad::scan() == '*')
+    {
+        Store::settings.contrast = Config::DEFAULT_CONTRAST;
+        Store::save();
+    }
+
+    // Timer 2: PWM do contraste do LCD em OC2A, saída invertida, em fase correta (39 kHz). O
+    // período de 510 ciclos não divide os 1664 ciclos de uma conversão do ADC: as conversões caem
+    // em 255 pontos da onda e ela serve de dither para a leitura de 14 bits (config.h)
+    OCR2A = Store::settings.contrast;
+    TCCR2A = _BV(COM2A1) | _BV(COM2A0) | _BV(WGM20);
+    TCCR2B = _BV(CS20);
+
+    Control::init();
+    Program::update(0);
+    Display::init();
+    Adc::init();
+    Ui::init(millis());
+
+    lastFrame = millis();
+    wdt_enable(WDTO_250MS);
 }
 
 void loop()
 {
-  /*unsigned int i=0;
-  i=0;
-  for(i; i!=4096; i++)
-  {
-    OCR1A = i;
-    OCR1B = i;
-    delayMicroseconds(1000);
-    if(i==4095)
+    static uint32_t lastControl = 0;
+    static bool fresh = false;
+    uint32_t now = millis();
+
+    if (Adc::frameReady())
     {
-      for(i; i!=0; i--)
-      {
-        OCR1A = i;
-        OCR1B = i;
-        delayMicroseconds(1000);
-      }
+        lastFrame = now;
+        fresh = true;
+        Meter::update();
+        Ui::onFrame();
     }
-  }*/
-  //pwm();
+
+    // A malha roda a cada CONTROL_PERIOD_MS, mas só com um quadro novo do ADC: nunca corrige
+    // duas vezes a mesma medida (o que dobraria o ganho naquele passo). No chip o quadro leva
+    // ~8 ms e a malha roda uma vez por quadro; no simavr, que converte mais rápido, o passo de
+    // 8 ms mantém o mesmo ritmo da placa.
+    if (fresh && now - lastControl >= Config::CONTROL_PERIOD_MS)
+    {
+        lastControl = now;
+        fresh = false;
+        Program::update(now);
+        Control::update(now);
+    }
+    if (now - lastFrame < FRAME_TIMEOUT_MS)
+        wdt_reset();
+
+    Store::poll();
+
+    Ui::onKey(Keypad::poll(now), now);
+    Ui::tick(now);
+    Poh::tick(now);
 }

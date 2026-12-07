@@ -1,141 +1,112 @@
 #include "display.h"
+#include "shiftreg.h"
 
 namespace Display
 {
-    /// @brief Inicializa o display LCD.
+    static void pulseEnable()
+    {
+        PORTD |= _BV(PORTD7);
+        delayMicroseconds(1);
+        PORTD &= ~_BV(PORTD7);
+    }
+
+    /// Envia os 4 bits altos de `value` para D7..D4 (linhas do teclado em repouso).
+    static void nibble(uint8_t value)
+    {
+        ShiftReg::write((value & 0xF0) | 0x0F);
+        pulseEnable();
+    }
+
+    static void send(uint8_t value, bool isData)
+    {
+        if (isData)
+            PORTD |= _BV(PORTD5);
+        else
+            PORTD &= ~_BV(PORTD5);
+        nibble(value);
+        nibble(value << 4);
+        delayMicroseconds(50); // tempo de execução do HD44780 (37 us + margem)
+    }
+
+    static void command(uint8_t value)
+    {
+        send(value, false);
+    }
+
     void init()
     {
-        delayMicroseconds(20000);
-        shift(2);
-        shift(-3);
-        PORTD|=(1 << PORTD7);
-        delayMicroseconds(10000);
-        PORTD&=~(1 << PORTD7);
-        PORTD|=(1 << PORTD7);
-        delayMicroseconds(1000);
-        PORTD&=~(1 << PORTD7);
-        PORTD|=(1 << PORTD7);
-        delayMicroseconds(1000);
-        shift(1);
-        shift(-4);
-        PORTD|=(1 << PORTD7);
-        delayMicroseconds(1000);
-        PORTD&=~(1 << PORTD7);
-        display(0x28);
-        cursor(0);
+        PORTD &= ~(_BV(PORTD5) | _BV(PORTD7));
+        delay(50); // estabilização da alimentação do LCD
+        // Sequência de reset por software do datasheet (ainda em 8 bits)
+        nibble(0x30);
+        delay(5);
+        nibble(0x30);
+        delayMicroseconds(200);
+        nibble(0x30);
+        delayMicroseconds(200);
+        nibble(0x20); // passa para 4 bits
+        delayMicroseconds(200);
+        command(0x28); // 4 bits, 2 linhas, fonte 5x8
+        command(CURSOR_OFF);
         clear();
-        bckln();
-        delayMicroseconds(2000);
+        command(0x06); // cursor avança para a direita, sem deslocar o display
     }
 
-    /// @brief Envia o dado ao display LCD.
-    /// @param uint16_t dado.
-    void display(uint16_t a)
-    {
-        uint8_t i=8;
-        for(; i>0; i--)
-        {
-            shift((a & (1 << (i-1))) ? 1 : 0); //Extrai bit a bit o valor de 'a'
-        }
-        PORTD|=(1 << PORTD7);
-        delayMicroseconds(8);
-        PORTD&=~(1 << PORTD7);
-        shift(-3);
-        PORTD|=(1 << PORTD7);
-        delayMicroseconds(8);
-        PORTD&=~(1 << PORTD7);
-    }
-
-    /// @brief Imprime o texto no LCD.
-    /// @param char[Display::displaySize] texto.
-    void print(char strbuf[displaySize])
-    {
-        PORTD|=(1 << PORTD5);
-        delayMicroseconds(1);
-        for(char i=0; strbuf[i]!='\0'; i++)
-        {
-            display(strbuf[i]);
-        }
-    }
-
-    /// @brief Vai para a segunda linha.
-    void newln()
-    {
-        PORTD&=~(1 << PORTD5);
-        delayMicroseconds(1);
-        display(0xC0);
-        delayMicroseconds(50);
-    }
-
-    /// @brief Volta para primeira linha.
-    void bckln()
-    {
-        PORTD&=~(1 << PORTD5);
-        delayMicroseconds(1);
-        display(0x80);
-        delayMicroseconds(50);
-    }
-
-    /// @brief Limpa o LCD.
     void clear()
     {
-        PORTD&=~(1 << PORTD5);
-        delayMicroseconds(1);
-        display(0x01);
+        command(0x01);
         delayMicroseconds(2000);
     }
 
-    /// @brief Liga ou desliga o cursor.
-    /// @param 0 desliga o cursor.
-    /// @param 1 liga o cursor.
-    void cursor(bool on)
+    void setCursor(uint8_t row, uint8_t col)
     {
-        PORTD&=~(1 << PORTD5);
-        delayMicroseconds(1);
-        switch (on)
-        {
-        case 0:
-            display(0x0C);
-            break;
-        case 1:
-            display(0x0E);
-            break;
-        default:
-            break;
-        }
-        delayMicroseconds(50);
+        command(0x80 | (row ? 0x40 : 0x00) | col);
     }
 
-    /// @brief Deixa o cursor piscando.
-    void cursor()
+    void cursor(Cursor mode)
     {
-        PORTD&=~(1 << PORTD5);
-        delayMicroseconds(1);
-        display(0x0F);
-        delayMicroseconds(50);
+        command(mode);
     }
 
-    /// @brief Desloca o cursor para a direita.
-    /// @param uint8_t número de vezes que o cursor será deslocado.
-    void right(uint8_t a)
+    void write(char c)
     {
-        PORTD&=~(1 << PORTD5);
-        delayMicroseconds(1);
-        for(uint8_t i=0; i<a; i++)
-        {
-            display(0x14);
-        }
+        send((uint8_t)c, true);
     }
 
-    /// @brief Desloca o cursor para a esquerda.
-    /// @param uint8_t número de vezes que o cursor será deslocado.
-    void left(uint8_t a)
+    void print(const char *text)
     {
-        PORTD&=~(1 << PORTD5);
-        delayMicroseconds(1);
-        for(uint8_t i=0; i<a; i++)
+        while (*text)
+            write(*text++);
+    }
+
+    void print_P(PGM_P text)
+    {
+        char c;
+        while ((c = pgm_read_byte(text++)) != 0)
+            write(c);
+    }
+
+    void line_P(uint8_t row, PGM_P text)
+    {
+        setCursor(row, 0);
+        uint8_t n = 0;
+        char c;
+        while (n < COLS && (c = pgm_read_byte(text++)) != 0)
         {
-            display(0x10);
+            write(c);
+            n++;
         }
+        for (; n < COLS; n++)
+            write(' ');
+    }
+
+    void line(uint8_t row, const char *text)
+    {
+        setCursor(row, 0);
+        uint8_t n = 0;
+        for (; n < COLS && *text; n++)
+            write(*text++);
+        for (; n < COLS; n++)
+            write(' ');
     }
 }

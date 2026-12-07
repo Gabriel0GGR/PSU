@@ -1,0 +1,117 @@
+# EEPROM: calibração num bloco próprio (duas cópias), separada das configurações do usuário;
+# conversão da EEPROM do formato antigo (versão 7, um bloco só) e watchdog.
+# tests/dados/eeprom_v7.bin foi gravada pelo firmware da versão 7 com tests/dados/gera_eeprom_v7.txt:
+# as duas saídas calibradas, limites 1,00-40,00 V / 2,500 A, SET +12,34 / -9,87 V, 1,5 / 0,8 A,
+# saída + em OCP com espera de 0,20 s.
+
+echo "--- Firmware novo numa EEPROM antiga: calibração, limites e ajustes continuam"
+eeprom load tests/dados/eeprom_v7.bin
+reset
+run 2500
+expectwdt 1
+key B
+lcd
+expect "V +12.34 -09.87"
+expect "I +1.500 -0.800"
+load 0 100
+load 1 100
+key C
+run 3000
+lcd
+state
+expectv 0 12.34 0.03
+expectv 1 9.87 0.03
+expectmeas 0 0.03 0.005
+expectmeas 1 0.03 0.005
+key C
+run 500
+keys D 2 6
+lcd
+expect "V01.00-40.00 #ok"
+expect "Imax 2.500A"
+keys * * *
+keys D 5
+expect "+:OCP  -:CC"
+key #
+expect "OCP delay 0.20s"
+keys * * *
+run 2000
+
+echo "--- Depois de convertida, a EEPROM continua valendo em outro reinício"
+reset
+run 2500
+key B
+lcd
+expect "V +12.34 -09.87"
+keys D 2 6
+expect "V01.00-40.00 #ok"
+keys * * *
+
+echo "--- Configurações corrompidas: voltam ao padrão, a calibração e os limites ficam"
+eeprom poke 520 0x55
+reset
+run 2500
+key B
+lcd
+expect "V +05.00 -05.00"
+key C
+run 3000
+lcd
+expectv 0 5.0 0.02
+expectv 1 5.0 0.02
+expectmeas 0 0.02 0.005
+key C
+run 500
+keys D 2 6
+expect "V01.00-40.00 #ok"
+keys * * *
+
+echo "--- Cópia A da calibração estragada: vale a B, e a A é refeita"
+eeprom poke 20 0x55
+reset
+run 2500
+key C
+run 3000
+expectv 0 5.0 0.02
+expectv 1 5.0 0.02
+key C
+run 500
+echo "--- Agora a B estragada: a A refeita vale"
+eeprom poke 276 0x55
+reset
+run 2500
+key C
+run 3000
+expectv 0 5.0 0.02
+expectv 1 5.0 0.02
+key C
+run 500
+keys D 2 6
+expect "V01.00-40.00 #ok"
+keys * * *
+
+echo "--- Uma calibração nova vale depois do reinício (gravada sem travar o loop)"
+keys D 2 6
+keys 0200 3500 2000
+run 2500
+expect "1V+ 2V- 3I+ 4I-"
+keys * *
+reset
+run 2500
+keys D 2 6
+expect "V02.00-35.00 #ok"
+keys * * *
+
+echo "--- As duas cópias estragadas: calibração e limites de fábrica"
+eeprom poke 20 0x55
+eeprom poke 276 0x55
+reset
+run 2500
+keys D 2 6
+expect "V00.00-45.00 #ok"
+expect "Imax 3.000A"
+keys * * *
+
+echo "--- Watchdog armado o tempo todo, sem nenhum reinício"
+run 1000
+expectwdt 1

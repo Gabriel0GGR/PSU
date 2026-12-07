@@ -1,0 +1,90 @@
+# Limite de corrente (CC), curto-circuito, e teclas do menu SET
+noise 1
+run 2000
+
+echo "--- CC: 12 V com limite de 0,5 A numa carga de 10 ohm"
+load 0 10
+keys A 1200 2000 0500 1000 
+run 2100
+key C
+run 4000
+lcd
+state
+expectmark 2
+expectmeas 0 0.6 0.05
+expecti 0 0.47 0.03
+expectv 1 20.0 1.0
+
+echo "--- Carga mais leve: volta para CV"
+load 0 100
+run 4000
+lcd
+expect "V +12.00"
+expectmark 1
+expectv 0 12.0 0.6
+
+echo "--- Curto-circuito (0,2 ohm) com limite de 1 A"
+keys A 1500 1500 1000 1000
+run 3000
+load 0 0.2
+run 100
+state
+run 4000
+lcd
+state
+expecti 0 1.0 0.1
+
+echo "--- POWER desliga na hora"
+key C
+run 500
+lcd
+expectduty 0 0
+expectduty 1 0
+expectrelay 0
+expectv 0 0 0.05
+load 0 1e9
+
+echo "--- SET: backspace, campo vazio copia a outra saída, limite de 45 V / 3 A"
+key A
+keys 12 * * 2 4 0 0
+lcd
+key #
+run 50
+lcd
+expect "V +24.00 -24.00"
+expect "I +3.000 -3.000"
+run 2100
+lcd
+expect "+24.00"
+expect "+3.000"
+expect "-24.00"
+expect "-3.000"
+keys A 9999 0700 9999
+key #
+run 2100
+lcd
+expect "+45.00"
+expect "+3.000"
+expect "-07.00"
+expect "-3.000"
+
+echo "--- SET: B (SHOW) grava o que foi digitado e mostra (como no original)"
+keys A 1111 B
+run 50
+expect "V +11.11 -11.11"
+run 2100
+expect "+11.11"
+expect "+3.000"
+
+echo "--- Medida de corrente no fim da escala (4 ohm em 20 V): a saída recua"
+keys A 2000 2000 3000 3000
+run 2100
+load 0 4
+key C
+run 3000
+lcd
+state
+expectmark 2
+expectmeas 0 0.6 0.2
+expecti 0 3.0 0.25
+key C

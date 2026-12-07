@@ -1,0 +1,245 @@
+<circuit version="1.1.0-SR0" rev="1981" stepSize="1000000" stepsPS="1000000" NLsteps="100000" reaStep="1000000" animate="0" >
+
+<item itemtype="MCU" CircId="mega328-1" mainComp="false" Show_id="true" Show_Val="false" Pos="-200,-120" rotation="0" hflip="1" vflip="1" label="ATmega328P" idLabPos="-8,-14" labelrot="0" valLabPos="0,0" valLabRot="0" Frequency="20 MHz" Program="/root/projetos/PSU/.pio/build/uno/firmware.hex" Auto_Load="true" saveEepr="true" Logic_Symbol="false" Rst_enabled="false" Ext_Osc="false" Wdt_enabled="false" Clk_Out="false" SerialMon="-1" />
+
+<item itemtype="Rail" CircId="Rail-5V" mainComp="false" Show_id="true" Show_Val="true" Pos="-360,-260" rotation="0" hflip="1" vflip="1" label="5 V" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Voltage" Voltage="5 V" />
+
+<item itemtype="Ground" CircId="GND" mainComp="false" Show_id="true" Show_Val="true" Pos="-360,260" rotation="0" hflip="1" vflip="1" label="GND" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0"  />
+
+<item itemtype="Subcircuit" CircId="74HC595-2" mainComp="false" Show_id="true" Show_Val="false" Pos="40,-200" rotation="0" hflip="1" vflip="1" label="74HC595" idLabPos="-1,-15" labelrot="0" valLabPos="0,0" valLabRot="0" Logic_Symbol="false" />
+
+<item itemtype="Hd44780" CircId="Hd44780-3" mainComp="false" Show_id="true" Show_Val="true" Pos="260,-320" rotation="0" hflip="1" vflip="1" label="LCD 16x2" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Rows="2" Cols="16" />
+
+<item itemtype="KeyPad" CircId="KeyPad-4" mainComp="false" Show_id="true" Show_Val="true" Pos="440,-60" rotation="0" hflip="1" vflip="1" label="Teclado" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Rows="4" Cols="4" Key_Labels="123A456B789C*0#D" />
+
+<item itemtype="Resistor" CircId="R-on" mainComp="false" Show_id="true" Show_Val="true" Pos="-40,120" rotation="0" hflip="1" vflip="1" label="R ON" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="1 kΩ" />
+
+<item itemtype="Led" CircId="Led-reles" mainComp="false" Show_id="true" Show_Val="true" Pos="40,120" rotation="0" hflip="1" vflip="1" label="RELÉS (ON)" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Color="Red" Grounded="false" Threshold="1.8 V" MaxCurrent="0.03 A" Resistance="0.6 Ω" />
+
+<item itemtype="Resistor" CircId="R1-P" mainComp="false" Show_id="true" Show_Val="true" Pos="-40,180" rotation="0" hflip="1" vflip="1" label="R filtro P" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="1 kΩ" />
+
+<item itemtype="Capacitor" CircId="C1-P" mainComp="false" Show_id="true" Show_Val="true" Pos="20,220" rotation="90" hflip="1" vflip="1" label="C filtro P" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Capacitance" Capacitance="4.7 µF" />
+
+<item itemtype="Resistor" CircId="R2-P" mainComp="false" Show_id="true" Show_Val="true" Pos="80,180" rotation="0" hflip="1" vflip="1" label="R filtro P" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="1 kΩ" />
+
+<item itemtype="Capacitor" CircId="C2-P" mainComp="false" Show_id="true" Show_Val="true" Pos="140,220" rotation="90" hflip="1" vflip="1" label="C filtro P" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Capacitance" Capacitance="4.7 µF" />
+
+<item itemtype="Probe" CircId="Probe-CVP" mainComp="false" Show_id="true" Show_Val="true" Pos="200,140" rotation="0" hflip="1" vflip="1" label="CVP" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowVolt="true" Threshold="2.5 V" />
+
+<item itemtype="Resistor" CircId="RA-P" mainComp="false" Show_id="true" Show_Val="true" Pos="260,180" rotation="0" hflip="1" vflip="1" label="div P" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="15 kΩ" />
+
+<item itemtype="Resistor" CircId="RB-P" mainComp="false" Show_id="true" Show_Val="true" Pos="320,220" rotation="90" hflip="1" vflip="1" label="div P" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="82 kΩ" />
+
+<item itemtype="Resistor" CircId="R1-N" mainComp="false" Show_id="true" Show_Val="true" Pos="-40,300" rotation="0" hflip="1" vflip="1" label="R filtro N" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="1 kΩ" />
+
+<item itemtype="Capacitor" CircId="C1-N" mainComp="false" Show_id="true" Show_Val="true" Pos="20,340" rotation="90" hflip="1" vflip="1" label="C filtro N" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Capacitance" Capacitance="4.7 µF" />
+
+<item itemtype="Resistor" CircId="R2-N" mainComp="false" Show_id="true" Show_Val="true" Pos="80,300" rotation="0" hflip="1" vflip="1" label="R filtro N" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="1 kΩ" />
+
+<item itemtype="Capacitor" CircId="C2-N" mainComp="false" Show_id="true" Show_Val="true" Pos="140,340" rotation="90" hflip="1" vflip="1" label="C filtro N" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Capacitance" Capacitance="4.7 µF" />
+
+<item itemtype="Probe" CircId="Probe-CVN" mainComp="false" Show_id="true" Show_Val="true" Pos="200,260" rotation="0" hflip="1" vflip="1" label="CVN" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowVolt="true" Threshold="2.5 V" />
+
+<item itemtype="Resistor" CircId="RA-N" mainComp="false" Show_id="true" Show_Val="true" Pos="260,300" rotation="0" hflip="1" vflip="1" label="div N" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="15 kΩ" />
+
+<item itemtype="Resistor" CircId="RB-N" mainComp="false" Show_id="true" Show_Val="true" Pos="320,340" rotation="90" hflip="1" vflip="1" label="div N" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="82 kΩ" />
+
+<item itemtype="Rail" CircId="Rail-AREF" mainComp="false" Show_id="true" Show_Val="true" Pos="-360,-40" rotation="0" hflip="1" vflip="1" label="AREF 4,10 V" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Voltage" Voltage="4.1 V" />
+
+<item itemtype="Potentiometer" CircId="Pot-Ip" mainComp="false" Show_id="true" Show_Val="true" Pos="-320,140" rotation="-90" hflip="1" vflip="1" label="corrente +" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="10 kΩ" Value_Ohm="9000 Ω" Slider="true" Scale="1" />
+
+<item itemtype="Potentiometer" CircId="Pot-Im" mainComp="false" Show_id="true" Show_Val="true" Pos="-240,140" rotation="-90" hflip="1" vflip="1" label="corrente -" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" ShowProp="Resistance" Resistance="10 kΩ" Value_Ohm="9000 Ω" Slider="true" Scale="1" />
+
+<item itemtype="Node" CircId="Node-1" mainComp="false" Pos="32,-208" />
+
+<item itemtype="Node" CircId="Node-2" mainComp="false" Pos="-208,-128" />
+
+<item itemtype="Node" CircId="Node-3" mainComp="false" Pos="-208,-128" />
+
+<item itemtype="Node" CircId="Node-4" mainComp="false" Pos="-328,132" />
+
+<item itemtype="Node" CircId="Node-5" mainComp="false" Pos="32,-208" />
+
+<item itemtype="Node" CircId="Node-6" mainComp="false" Pos="32,112" />
+
+<item itemtype="Node" CircId="Node-7" mainComp="false" Pos="12,212" />
+
+<item itemtype="Node" CircId="Node-8" mainComp="false" Pos="132,212" />
+
+<item itemtype="Node" CircId="Node-9" mainComp="false" Pos="312,212" />
+
+<item itemtype="Node" CircId="Node-10" mainComp="false" Pos="12,332" />
+
+<item itemtype="Node" CircId="Node-11" mainComp="false" Pos="132,332" />
+
+<item itemtype="Node" CircId="Node-12" mainComp="false" Pos="312,332" />
+
+<item itemtype="Node" CircId="Node-13" mainComp="false" Pos="-328,132" />
+
+<item itemtype="Node" CircId="Node-14" mainComp="false" Pos="12,212" />
+
+<item itemtype="Node" CircId="Node-15" mainComp="false" Pos="132,212" />
+
+<item itemtype="Node" CircId="Node-16" mainComp="false" Pos="192,132" />
+
+<item itemtype="Node" CircId="Node-17" mainComp="false" Pos="312,212" />
+
+<item itemtype="Node" CircId="Node-18" mainComp="false" Pos="12,332" />
+
+<item itemtype="Node" CircId="Node-19" mainComp="false" Pos="132,332" />
+
+<item itemtype="Node" CircId="Node-20" mainComp="false" Pos="192,252" />
+
+<item itemtype="Node" CircId="Node-21" mainComp="false" Pos="312,332" />
+
+<item itemtype="Connector" uid="Connector-1" startpinid="mega328-1-PORTB5" endpinid="74HC595-2-DS" pointList="-200,-120,40,-120,40,-200" />
+
+<item itemtype="Connector" uid="Connector-2" startpinid="mega328-1-PORTD4" endpinid="74HC595-2-SHC" pointList="-200,-120,40,-120,40,-200" />
+
+<item itemtype="Connector" uid="Connector-3" startpinid="mega328-1-PORTB4" endpinid="74HC595-2-STC" pointList="-200,-120,40,-120,40,-200" />
+
+<item itemtype="Connector" uid="Connector-4" startpinid="Rail-5V-outnod" endpinid="Node-1-0" pointList="-360,-260,32,-260,32,-208" />
+
+<item itemtype="Connector" uid="Connector-5" startpinid="Node-1-1" endpinid="74HC595-2-!MR" pointList="32,-208,40,-208,40,-200" />
+
+<item itemtype="Connector" uid="Connector-6" startpinid="Node-1-2" endpinid="Node-2-0" pointList="32,-208,-208,-208,-208,-128" />
+
+<item itemtype="Connector" uid="Connector-7" startpinid="Node-2-1" endpinid="mega328-1-PORTC4" pointList="-208,-128,-200,-128,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-8" startpinid="Node-2-2" endpinid="Node-3-0" pointList="-208,-128,-208,-128,-208,-128" />
+
+<item itemtype="Connector" uid="Connector-9" startpinid="Node-3-1" endpinid="mega328-1-PORTC5" pointList="-208,-128,-200,-128,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-10" startpinid="Node-3-2" endpinid="Node-4-0" pointList="-208,-128,-328,-128,-328,132" />
+
+<item itemtype="Connector" uid="Connector-11" startpinid="Node-4-1" endpinid="Pot-Ip-PinA" pointList="-328,132,-320,132,-320,140" />
+
+<item itemtype="Connector" uid="Connector-12" startpinid="Node-4-2" endpinid="Pot-Im-PinA" pointList="-328,132,-240,132,-240,140" />
+
+<item itemtype="Connector" uid="Connector-13" startpinid="GND-Gnd" endpinid="Node-5-0" pointList="-360,260,32,260,32,-208" />
+
+<item itemtype="Connector" uid="Connector-14" startpinid="Node-5-1" endpinid="74HC595-2-!OE" pointList="32,-208,40,-208,40,-200" />
+
+<item itemtype="Connector" uid="Connector-15" startpinid="Node-5-2" endpinid="Node-6-0" pointList="32,-208,32,-208,32,112" />
+
+<item itemtype="Connector" uid="Connector-16" startpinid="Node-6-1" endpinid="Led-reles-rPin" pointList="32,112,40,112,40,120" />
+
+<item itemtype="Connector" uid="Connector-17" startpinid="Node-6-2" endpinid="Node-7-0" pointList="32,112,12,112,12,212" />
+
+<item itemtype="Connector" uid="Connector-18" startpinid="Node-7-1" endpinid="C1-P-rPin" pointList="12,212,20,212,20,220" />
+
+<item itemtype="Connector" uid="Connector-19" startpinid="Node-7-2" endpinid="Node-8-0" pointList="12,212,132,212,132,212" />
+
+<item itemtype="Connector" uid="Connector-20" startpinid="Node-8-1" endpinid="C2-P-rPin" pointList="132,212,140,212,140,220" />
+
+<item itemtype="Connector" uid="Connector-21" startpinid="Node-8-2" endpinid="Node-9-0" pointList="132,212,312,212,312,212" />
+
+<item itemtype="Connector" uid="Connector-22" startpinid="Node-9-1" endpinid="RB-P-rPin" pointList="312,212,320,212,320,220" />
+
+<item itemtype="Connector" uid="Connector-23" startpinid="Node-9-2" endpinid="Node-10-0" pointList="312,212,12,212,12,332" />
+
+<item itemtype="Connector" uid="Connector-24" startpinid="Node-10-1" endpinid="C1-N-rPin" pointList="12,332,20,332,20,340" />
+
+<item itemtype="Connector" uid="Connector-25" startpinid="Node-10-2" endpinid="Node-11-0" pointList="12,332,132,332,132,332" />
+
+<item itemtype="Connector" uid="Connector-26" startpinid="Node-11-1" endpinid="C2-N-rPin" pointList="132,332,140,332,140,340" />
+
+<item itemtype="Connector" uid="Connector-27" startpinid="Node-11-2" endpinid="Node-12-0" pointList="132,332,312,332,312,332" />
+
+<item itemtype="Connector" uid="Connector-28" startpinid="Node-12-1" endpinid="RB-N-rPin" pointList="312,332,320,332,320,340" />
+
+<item itemtype="Connector" uid="Connector-29" startpinid="Node-12-2" endpinid="Node-13-0" pointList="312,332,-328,332,-328,132" />
+
+<item itemtype="Connector" uid="Connector-30" startpinid="Node-13-1" endpinid="Pot-Ip-PinB" pointList="-328,132,-320,132,-320,140" />
+
+<item itemtype="Connector" uid="Connector-31" startpinid="Node-13-2" endpinid="Pot-Im-PinB" pointList="-328,132,-240,132,-240,140" />
+
+<item itemtype="Connector" uid="Connector-32" startpinid="74HC595-2-Q4" endpinid="Hd44780-3-dataPin4" pointList="40,-200,260,-200,260,-320" />
+
+<item itemtype="Connector" uid="Connector-33" startpinid="74HC595-2-Q5" endpinid="Hd44780-3-dataPin5" pointList="40,-200,260,-200,260,-320" />
+
+<item itemtype="Connector" uid="Connector-34" startpinid="74HC595-2-Q6" endpinid="Hd44780-3-dataPin6" pointList="40,-200,260,-200,260,-320" />
+
+<item itemtype="Connector" uid="Connector-35" startpinid="74HC595-2-Q7" endpinid="Hd44780-3-dataPin7" pointList="40,-200,260,-200,260,-320" />
+
+<item itemtype="Connector" uid="Connector-36" startpinid="mega328-1-PORTD5" endpinid="Hd44780-3-PinRS" pointList="-200,-120,260,-120,260,-320" />
+
+<item itemtype="Connector" uid="Connector-37" startpinid="mega328-1-PORTD6" endpinid="Hd44780-3-PinRW" pointList="-200,-120,260,-120,260,-320" />
+
+<item itemtype="Connector" uid="Connector-38" startpinid="mega328-1-PORTD7" endpinid="Hd44780-3-PinEn" pointList="-200,-120,260,-120,260,-320" />
+
+<item itemtype="Connector" uid="Connector-39" startpinid="74HC595-2-Q0" endpinid="KeyPad-4-Pin0" pointList="40,-200,40,460,570,460,570,-52,530,-52" />
+
+<item itemtype="Connector" uid="Connector-40" startpinid="KeyPad-4-Pin4" endpinid="mega328-1-PORTD0" pointList="440,35,440,420,-200,420,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-41" startpinid="74HC595-2-Q1" endpinid="KeyPad-4-Pin1" pointList="40,-200,40,468,558,468,558,-36,530,-36" />
+
+<item itemtype="Connector" uid="Connector-42" startpinid="KeyPad-4-Pin5" endpinid="mega328-1-PORTD1" pointList="456,35,456,428,-200,428,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-43" startpinid="74HC595-2-Q2" endpinid="KeyPad-4-Pin2" pointList="40,-200,40,476,546,476,546,-20,530,-20" />
+
+<item itemtype="Connector" uid="Connector-44" startpinid="KeyPad-4-Pin6" endpinid="mega328-1-PORTD2" pointList="472,35,472,436,-200,436,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-45" startpinid="74HC595-2-Q3" endpinid="KeyPad-4-Pin3" pointList="40,-200,40,484,534,484,534,-4,530,-4" />
+
+<item itemtype="Connector" uid="Connector-46" startpinid="KeyPad-4-Pin7" endpinid="mega328-1-PORTD3" pointList="488,35,488,444,-200,444,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-47" startpinid="mega328-1-PORTB0" endpinid="R-on-lPin" pointList="-200,-120,-40,-120,-40,120" />
+
+<item itemtype="Connector" uid="Connector-48" startpinid="R-on-rPin" endpinid="Led-reles-lPin" pointList="-40,120,40,120,40,120" />
+
+<item itemtype="Connector" uid="Connector-49" startpinid="mega328-1-PORTB1" endpinid="R1-P-lPin" pointList="-200,-120,-40,-120,-40,180" />
+
+<item itemtype="Connector" uid="Connector-50" startpinid="R1-P-rPin" endpinid="Node-14-0" pointList="-40,180,12,180,12,212" />
+
+<item itemtype="Connector" uid="Connector-51" startpinid="Node-14-1" endpinid="C1-P-lPin" pointList="12,212,20,212,20,220" />
+
+<item itemtype="Connector" uid="Connector-52" startpinid="Node-14-2" endpinid="R2-P-lPin" pointList="12,212,80,212,80,180" />
+
+<item itemtype="Connector" uid="Connector-53" startpinid="R2-P-rPin" endpinid="Node-15-0" pointList="80,180,132,180,132,212" />
+
+<item itemtype="Connector" uid="Connector-54" startpinid="Node-15-1" endpinid="C2-P-lPin" pointList="132,212,140,212,140,220" />
+
+<item itemtype="Connector" uid="Connector-55" startpinid="Node-15-2" endpinid="Node-16-0" pointList="132,212,192,212,192,132" />
+
+<item itemtype="Connector" uid="Connector-56" startpinid="Node-16-1" endpinid="Probe-CVP-inpin" pointList="192,132,200,132,200,140" />
+
+<item itemtype="Connector" uid="Connector-57" startpinid="Node-16-2" endpinid="RA-P-lPin" pointList="192,132,260,132,260,180" />
+
+<item itemtype="Connector" uid="Connector-58" startpinid="RA-P-rPin" endpinid="Node-17-0" pointList="260,180,312,180,312,212" />
+
+<item itemtype="Connector" uid="Connector-59" startpinid="Node-17-1" endpinid="RB-P-lPin" pointList="312,212,320,212,320,220" />
+
+<item itemtype="Connector" uid="Connector-60" startpinid="Node-17-2" endpinid="mega328-1-PORTC2" pointList="312,212,-200,212,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-61" startpinid="mega328-1-PORTB2" endpinid="R1-N-lPin" pointList="-200,-120,-40,-120,-40,300" />
+
+<item itemtype="Connector" uid="Connector-62" startpinid="R1-N-rPin" endpinid="Node-18-0" pointList="-40,300,12,300,12,332" />
+
+<item itemtype="Connector" uid="Connector-63" startpinid="Node-18-1" endpinid="C1-N-lPin" pointList="12,332,20,332,20,340" />
+
+<item itemtype="Connector" uid="Connector-64" startpinid="Node-18-2" endpinid="R2-N-lPin" pointList="12,332,80,332,80,300" />
+
+<item itemtype="Connector" uid="Connector-65" startpinid="R2-N-rPin" endpinid="Node-19-0" pointList="80,300,132,300,132,332" />
+
+<item itemtype="Connector" uid="Connector-66" startpinid="Node-19-1" endpinid="C2-N-lPin" pointList="132,332,140,332,140,340" />
+
+<item itemtype="Connector" uid="Connector-67" startpinid="Node-19-2" endpinid="Node-20-0" pointList="132,332,192,332,192,252" />
+
+<item itemtype="Connector" uid="Connector-68" startpinid="Node-20-1" endpinid="Probe-CVN-inpin" pointList="192,252,200,252,200,260" />
+
+<item itemtype="Connector" uid="Connector-69" startpinid="Node-20-2" endpinid="RA-N-lPin" pointList="192,252,260,252,260,300" />
+
+<item itemtype="Connector" uid="Connector-70" startpinid="RA-N-rPin" endpinid="Node-21-0" pointList="260,300,312,300,312,332" />
+
+<item itemtype="Connector" uid="Connector-71" startpinid="Node-21-1" endpinid="RB-N-lPin" pointList="312,332,320,332,320,340" />
+
+<item itemtype="Connector" uid="Connector-72" startpinid="Node-21-2" endpinid="mega328-1-PORTC3" pointList="312,332,-200,332,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-73" startpinid="Rail-AREF-outnod" endpinid="mega328-1-PORTV1" pointList="-360,-40,-200,-40,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-74" startpinid="Pot-Ip-PinM" endpinid="mega328-1-PORTC0" pointList="-320,140,-200,140,-200,-120" />
+
+<item itemtype="Connector" uid="Connector-75" startpinid="Pot-Im-PinM" endpinid="mega328-1-PORTC1" pointList="-240,140,-200,140,-200,-120" />
+
+</circuit>

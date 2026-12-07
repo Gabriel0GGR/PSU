@@ -1,0 +1,12 @@
+* t
+.include /root/projetos/PSU/sim/spice/ripple/psu_est_c22n_carga_2.5.cir
+.option rshunt=1e12 reltol=1e-3
+.param duty_p=0.42 duty_m=0.42 on_level=5
+.tran 1u 0.00099 0 1u
+.save v(n00013) v(n00015) v(n00031) v(n00033) v(n00084)
+.control
+run
+linearize
+wrdata ripple/w1.txt v(n00013) v(n00015) v(n00031) v(n00033) v(n00084)
+.endc
+.end

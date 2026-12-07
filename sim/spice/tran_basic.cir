@@ -1,0 +1,22 @@
+* Transitório básico: PWM 50 % nas duas saídas, relés desligados
+.include psu.cir
+.option rshunt=1e12 reltol=1e-3
+.param duty_p=0.5 duty_m=0.5 on_level=0
+.tran 2u 0.4 0 2u
+.control
+run
+let vout_p = v(n00013)
+let vout_m = v(n00015)
+meas tran ctrl_avg AVG v(ctrl_p) from=0.3 to=0.4
+meas tran ctrl_min MIN v(ctrl_p) from=0.39 to=0.4
+meas tran ctrl_max MAX v(ctrl_p) from=0.39 to=0.4
+meas tran vp_avg AVG v(n00013) from=0.3 to=0.4
+meas tran vp_pp PP v(n00013) from=0.3 to=0.4
+meas tran vm_avg AVG v(n00015) from=0.3 to=0.4
+meas tran u6in AVG v(n00127) from=0.3 to=0.4
+meas tran u6out AVG v(n00031) from=0.3 to=0.4
+meas tran aref AVG v(n00086) from=0.3 to=0.4
+meas tran adc_v1p AVG v(v1_p) from=0.3 to=0.4
+meas tran adc_cp AVG v(c_p) from=0.3 to=0.4
+.endc
+.end

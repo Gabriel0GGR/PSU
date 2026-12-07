@@ -1,0 +1,26 @@
+* Circuito corrigido (fix_circuit.py): relés ligados, carga de 16 ohm nas duas saídas
+.include var/psu_c11_10u.cir
+.option rshunt=1e12 reltol=1e-3
+.param duty_p=0.5 duty_m=0.5 on_level=5
+.tran 2u 0.5 0 5u
+.control
+run
+meas tran ctrl_p AVG v(ctrl_p) from=0.4 to=0.5
+meas tran ctrl_m AVG v(ctrl_m) from=0.4 to=0.5
+meas tran ctrl_p_pp PP v(ctrl_p) from=0.45 to=0.5
+meas tran out_p AVG v(n00013) from=0.4 to=0.5
+meas tran out_m AVG v(n00015) from=0.4 to=0.5
+meas tran out_p_pp PP v(n00013) from=0.4 to=0.5
+meas tran out_m_pp PP v(n00015) from=0.4 to=0.5
+meas tran i_p AVG i(vtest_p) from=0.4 to=0.5
+meas tran i_m AVG i(vtest_m) from=0.4 to=0.5
+meas tran adc_cp AVG v(c_p) from=0.4 to=0.5
+meas tran adc_cm AVG v(c_m) from=0.4 to=0.5
+meas tran adc_v1p AVG v(v1_p) from=0.4 to=0.5
+meas tran adc_v2p AVG v(v2_p) from=0.4 to=0.5
+meas tran adc_v1m AVG v(v1_m) from=0.4 to=0.5
+meas tran adc_v2m AVG v(v2_m) from=0.4 to=0.5
+meas tran aref AVG v(n00086) from=0.4 to=0.5
+meas tran rly AVG v(rly) from=0.4 to=0.5
+.endc
+.end

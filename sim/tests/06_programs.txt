@@ -1,0 +1,98 @@
+# Programas no tempo: forma de onda, lista de passos e rampa de corrente
+run 2000
+keys A 1000 0500 2000 2000
+run 2100
+
+echo "--- Senoide na tensão da saída +: 2 a 10 V, período de 2 s"
+keys D 4
+expect "Program output"
+key 1
+expect "1:DC    2:WAVE"
+key 2
+expect "Vary what?"
+key 1
+expect "1:SINE  2:TRIANG"
+key 1
+lcd
+expect "Lo__.__ Hi__.__V"
+keys 0200 1000 0020
+expect "Program saved"
+run 2000
+lcd
+expect "V +"
+expect "-05.00"
+expect "-2.000"
+key C
+# a tecla leva ~0,1 s; o programa começa quando ela é aceita
+run 400
+expectv 0 9.65 0.5
+run 1000
+expectv 0 1.95 0.4
+run 600
+trace 2000 125
+key B
+lcd
+expect "V +"
+key C
+
+echo "--- Lista na tensão da saída +: 3 V, 9 V, 6 V, 1 s cada, repetindo"
+keys D 4 1 4 1
+lcd
+expect "S1/8 __.__V"
+keys 0300 0010
+expect "S2/8 __.__V"
+keys 0900 0010
+keys 0600 0010
+key #
+expect "Repeat the list?"
+key 1
+expect "Program saved"
+run 2000
+expect "V +"
+key C
+run 500
+expectv 0 2.9 0.3
+run 1000
+expectv 0 8.7 0.5
+run 1000
+expectv 0 5.8 0.4
+run 1000
+expectv 0 2.9 0.3
+key C
+
+echo "--- O programa sobrevive a um reset"
+reset
+run 2500
+expect "  Power Supply"
+key B
+lcd
+expect "V +"
+
+echo "--- Saída + de volta a DC; rampa no limite de corrente da saída -"
+keys D 4 1 1
+expect "Program off"
+run 2000
+expect "+10.00"
+expect "+2.000"
+keys D 4 2 3 2
+lcd
+expect "St_.___ En_.___A"
+keys 0200 1000 0030
+expect "Program saved"
+run 2000
+expect "V +"
+load 1 1
+key C
+run 1500
+lcd
+expectmark 2
+expectmeas 1 0.15 0.15
+expecti 1 0.60 0.15
+run 3000
+lcd
+state
+expecti 1 1.0 0.1
+expectv 0 10.0 0.5
+key C
+run 300
+expectrelay 0
