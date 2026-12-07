@@ -1,0 +1,165 @@
+* ======================================================================
+* Correções aplicadas (fix_circuit.py):
+*  - Sem inversor Q7/Q10 e sem push-pull Q5/Q6 e Q8/Q9: PWM+ (PB1) e PWM- (PB2) direto no filtro R1/R2. O push-pull não descia a referência abaixo de ~0,8 V (saída mínima ~7,5 V); o pino vai de 0 a 5 V. De quebra corrige o PWM- que não estava ligado (R59/C9 iam ao PWM+)
+*  - Filtro do canal negativo sai em CTRL- (estava em curto com CTRL+)
+*  - CTRL+ ligado na entrada + do amp. de erro +; U6 (ideal no Proteus) vira a unidade livre U2:C do LM324
+*  - Malha negativa: referência somada na entrada - do U2:D por 2,7k; entrada + no GND
+*  - Compensação das duas malhas: R29 47k + C11 2,2uF na base do Q4 (igual ao R27/C5 do lado +) e ganho dos amp. de erro limitado por R72 100k (U2:C) e R73 47k (U2:D) da saída à entrada -. Sem eles o amp-op trabalhava como integrador e a malha oscilava (2,5 kHz no +, 810 Hz no -, ~0,5-0,9 Vpp)
+*  - Q4 com resistor de emissor de 1k (R71), como o R54 do Q3: sem ele a malha negativa oscila
+*  - R19 (1M da entrada + do U2:B) vai ao GND, não ao -12V: a medida de corrente negativa saía negativa
+*  - D13/D15 (12 V) invertidos: anodo no nó, catodo no GND (no nó negativo eles conduziam e prendiam a medida de corrente -)
+*  - Filtro do PWM: capacitores de 4,7uF (dois polos em ~34 Hz) para tirar o ripple de 4,88 kHz: com 1uF a saída tinha até 4,5 mVpp em 50 % de duty; com 4,7uF fica < 0,3 mV (varredura ripple.py)
+*  - AREF: R48 8,2k (zener D11 com corrente suficiente) e sem o R49
+*  - Relés: driver de 12 V (Q13 NPN + Q14 PNP) acionado por ON (PB0)
+*  - (simulação) amperímetros de 0 V em série com as cargas R52/R53
+*  - Trimpots de balanço do shunt (RV1/RV2) ajustados (~0 ohm): sem leitura fantasma
+* ======================================================================
+* PSU - circuito analógico gerado a partir da netlist do Proteus (sdf2spice.py)
+* Nós com nome: pwm_p, pwm_m, on (pinos do ATmega), ctrl_p, n00013 (saída +),
+* n00015 (saída -), c_p/c_m e v1_p.. (entradas do ADC).
+.include models.lib
+
+* ---- alimentação (ideal) ----
+
+* ---- ATmega328P: só o que afeta o analógico ----
+.param duty_p=0.5 duty_m=0.5 fpwm=4882.8 on_level=0
+* PWM: pino push-pull de 5 V com ~25 ohm de resistência de saída
+Vpwm_p pwm_p_src 0 PULSE(0 5 0 20n 20n {duty_p/fpwm} {1/fpwm})
+Rpwm_p pwm_p_src pwm_p 25
+Vpwm_m pwm_m_src 0 PULSE(0 5 0 20n 20n {duty_m/fpwm} {1/fpwm})
+Rpwm_m pwm_m_src pwm_m 25
+Von on_src 0 DC {on_level}
+Ron on_src on 25
+* AVCC + AREF: consumo do ADC (~0,3 mA)
+Ravcc n00086 0 15k
+
+* ---- componentes ----
+CC3 n00141 0 4.7u
+CC4 n00151 0 4.7u
+CC5 n00032 0 2.2u
+CC7 0 n00086 100n
+CC8 ctrl_p 0 4.7u
+CC10 ctrl_m 0 4.7u
+DD1 0 c_p DZ5V1
+DD2 0 c_m DZ5V1
+DD3 0 n00083 DZ12
+DD4 n00084 0 DZ12
+DD5 0 v1_p DZ5V1
+DD6 0 v1_m DZ5V1
+DD7 0 n00100 DZ12
+DD8 n00102 0 DZ12
+DD9 0 v2_p DZ5V1
+DD10 0 v2_m DZ5V1
+DD11 0 n00086 DZ5V1
+DD12 0 n00017 DZ12
+DD13 n00020 0 DZ12
+DD14 0 n00016 DZ12
+DD15 n00018 0 DZ12
+DD16 0 n00026 DZ12
+DD17 n00029 0 DZ12
+DD18 0 rly D1N4007
+DD19 0 rly D1N4007
+XQ1 n00012 n00157 n00160 TIP147
+XQ2 n00014 n00027 n00028 TIP142
+QQ3 n00126 n00032 n00125 QBD139
+QQ4 n00115 n00034 n_q4e QBD140
+XQ11 n00012 n00156 n00159 TIP147
+XQ12 n00014 n00158 n00161 TIP142
+RR1 pwm_p n00141 1k
+RR2 pwm_m n00151 1k
+RR3 n00004 c_p 1k
+RR4 n00023 c_m 1k
+RR5 n00012 n00013 0.1
+RR6 n00014 n00015 0.1
+RR7 n00012 n00016 47k
+RR8 n00013 n00120 47k
+RR9 n00016 0 5.6k
+RR10 n00017 0 5.6k
+RR11 n00002 0 1meg
+RR12 n00004 n00003 1meg
+RR13 n00016 n00002 1k
+RR14 n00017 n00003 1k
+RR15 n00018 n00014 47k
+RR16 n00019 n00015 47k
+RR17 0 n00018 5.6k
+RR18 0 n00020 5.6k
+RR19 0 n00022 1meg
+RR20 n00023 n00024 1meg
+RR21 n00022 n00020 1k
+RR22 n00024 n00018 1k
+RR23 n00026 n00013 47k
+RR24 0 n00026 5.6k
+RR25 n00029 n00015 47k
+RR26 0 n00029 5.6k
+RR27 n00031 n00032 47k
+RR28 n00126 n00156 22k
+RR29 n00033 n00034 47k
+RR30 n00158 n00115 22k
+RR31 n00041 vcc 10k
+RR34 n00013 n00121 47k
+RR35 n00083 0 5.6k
+RR36 n00015 n00122 47k
+RR37 n00084 n00096 5.6k
+RR38 n00096 n00097 5.6k
+RR39 n00095 v1_p 1k
+RR40 n00097 v1_m 1k
+RR41 n00013 n00123 12k
+RR42 n00100 0 5.6k
+RR43 n00124 n00015 12k
+RR44 n00101 n00102 5.6k
+RR45 n00101 n00104 5.6k
+RR46 n00103 v2_p 1k
+RR47 n00104 v2_m 1k
+RR48 n00086 p50v 8.2k
+RR52 n00112 load_p_i 1e9
+RR53 load_m_i n00113 1e9
+RR54 n00125 0 1k
+RR57 n00141 ctrl_p 1k
+RR60 n00151 ctrl_m 1k
+RR61 n00126 n00157 22k
+RR62 n00027 n00115 22k
+RR63 p50v n00159 0.33
+RR64 p50v n00160 0.33
+RR65 m50v n00028 0.33
+RR66 m50v n00161 0.33
+XRL1 0 rly n00112 0 n00013 RELAY12V
+XRL2 0 rly n00113 0 n00015 RELAY12V
+RRV1a n00017 n00120 1
+RRV1b n00120 n00120 500
+RRV2a n00020 n00019 1
+RRV2b n00019 n00019 500
+RRV5a n00083 n00121 500
+RRV5b n00121 n00121 500
+RRV6a n00122 n00084 500
+RRV6b n00084 n00122 500
+RRV7a n00100 n00123 500
+RRV7b n00123 n00123 500
+RRV8a n00124 n00102 500
+RRV8b n00102 n00124 500
+XU2A n00002 n00003 p12v m12v n00004 LM324
+XU2B n00022 n00024 p12v m12v n00023 LM324
+XU2D 0 n00029 p12v m12v n00033 LM324
+XU4A n00083 n00095 p12v m12v n00095 LM324
+XU4B 0 n00096 p12v m12v n00097 LM324
+XU4C n00100 n00103 p12v m12v n00103 LM324
+XU4D 0 n00101 p12v m12v n00104 LM324
+XU2C ctrl_p n00026 p12v m12v n00031 LM324
+RR67 ctrl_m n00029 2.7k
+CC11 n00034 0 2.2u
+RR72 n00031 n00026 100k
+RR73 n00033 n00029 47k
+RR71 n_q4e 0 1k
+RR68 on n_rb 4.7k
+QQ13 n_rd n_rb 0 Q2N2222
+RR69 n_rd n_pb 4.7k
+RR70 p12v n_pb 10k
+QQ14 rly n_pb p12v Q2N2907
+Vtest_p load_p_i 0 0
+Vtest_m load_m_i 0 0
+
+Bload_p n00112 0 I = 2.5*tanh(max(V(n00112),0)/0.05)
+Bload_m 0 n00113 I = 2.5*tanh(max(-V(n00113),0)/0.05)
+.include /root/projetos/PSU/sim/spice/vel/fe_base.lib
+Xpot p50v m50v 0 FONTE_POTENCIA VP=50 RW=0.5
+Xctl p12v m12v vcc 0 FONTE_CONTROLE VP=16 RW=3
+Ivcc vcc 0 0.1

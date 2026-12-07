@@ -1,0 +1,25 @@
+* Reguladores 78xx/79xx para o Qucs-S (componente "SpLib", símbolo automático de 3 pinos:
+* 1 = entrada (em cima, à esquerda), 2 = saída (em cima, à direita), 3 = GND (embaixo)).
+* Mesmo modelo comportamental de sim/spice/fonte_entrada.lib: queda mínima de 2 V,
+* rejeição de ripple ~60 dB, corrente quiescente de 5 mA; a corrente de saída sai da entrada.
+
+.subckt REG7812 in out g
+Bv x g V = min(12 + 1m*(V(in,g) - 15), V(in,g) - 2)
+Ro x y 0.02
+Vs y out 0
+Bi in g I = max(I(Vs), 0) + 5m
+.ends
+
+.subckt REG7805 in out g
+Bv x g V = min(5 + 1m*(V(in,g) - 8), V(in,g) - 2)
+Ro x y 0.02
+Vs y out 0
+Bi in g I = max(I(Vs), 0) + 5m
+.ends
+
+.subckt REG7912 in out g
+Bv x g V = max(-12 + 1m*(V(in,g) + 15), V(in,g) + 2)
+Ro x y 0.02
+Vs out y 0
+Bi g in I = max(I(Vs), 0) + 5m
+.ends

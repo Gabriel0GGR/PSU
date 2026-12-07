@@ -1,0 +1,114 @@
+* =========================================================================
+* Módulo de entrada da fonte ("fonte da fonte")
+*
+* FONTE_POTENCIA: trafo 50+50 Vp / 3 A (60 Hz), ponte GBU810, por trilho:
+*   330 nF poliéster, 2 x 10000 uF eletrolítico, 2 x 10 uF cerâmico  -> p50v / m50v
+* FONTE_CONTROLE: trafo 16+16 Vp / 0,5 A, ponte RS407GL, 330 nF, 10000 uF, 10 uF por trilho;
+*   7812 / 7912 (1000 uF + 10 uF + 10 uF na saída, 1N4007 de proteção) -> p12v / m12v;
+*   7805 alimentado pelo +12 V (10 uF + 1000 uF + 10 uF, 1N4007) -> vcc
+* Terra = ponto central dos dois trafos.
+*
+* Estimativas (sem dados de fabricante):
+*   trafo: tensão de pico a vazio; regulação ~8 % (potência) e ~15 % (controle) na corrente
+*   nominal -> Rw = 1 ohm e 3 ohm por meio enrolamento; dispersão 0,5 mH e 2 mH.
+*   eletrolítico 10000 uF: ESR 25 mohm, ESL 15 nH; 1000 uF: 60 mohm.
+*   cerâmico 10 uF X7R: 4,7 uF efetivos a 50 V (100 V, perda por tensão DC), 7 uF a 12-16 V; ESR 3 mohm.
+*   poliéster 330 nF: ESR 20 mohm.
+*   pontes: ~0,95 V por diodo a 4 A.
+* =========================================================================
+
+.model DPONTE D(IS=1e-8 N=1.8 RS=0.01 CJO=100p BV=1000 IBV=10u)
+.model D1N4007E D(IS=7.03n RS=0.034 N=1.81 EG=1.05 XTI=5 BV=1000 IBV=0.1 CJO=10p VJ=0.7 M=0.5 TT=100n)
+
+* capacitores com parasitas
+.subckt CELETRO a b C=10000u ESR=25m ESL=15n
+C1 a x {C}
+R1 x y {ESR}
+L1 y b {ESL}
+.ends
+.subckt CCER a b C=10u ESR=3m
+C1 a x {C}
+R1 x b {ESR}
+.ends
+.subckt CFILME a b C=330n ESR=20m
+C1 a x {C}
+R1 x b {ESR}
+.ends
+
+* meio enrolamento: fonte senoidal + resistência + dispersão (fase em graus)
+.subckt ENROL out ct VP=50 RW=1 LW=0.5m FASE=0
+V1 a ct SIN(0 {VP} 60 0 0 {FASE})
+R1 a b {RW}
+L1 b out {LW}
+.ends
+
+* ponte de 4 diodos: ac1, ac2 -> mais, menos
+.subckt PONTE ac1 ac2 mais menos
+D1 ac1 mais DPONTE
+D2 ac2 mais DPONTE
+D3 menos ac1 DPONTE
+D4 menos ac2 DPONTE
+.ends
+
+* reguladores 78xx/79xx comportamentais: queda mínima VDROP, rejeição de ripple ~60 dB,
+* corrente quiescente IQ; a corrente de saída é puxada da entrada
+.subckt REG78 in g out VOUT=12 VDROP=2 IQ=5m
+Bv x g V = min({VOUT} + 1m*(V(in,g) - {VOUT} - 3), V(in,g) - {VDROP})
+Ro x y 0.02
+Vs y out 0
+Bi in g I = max(I(Vs), 0) + {IQ}
+.ends
+.subckt REG79 in g out VOUT=12 VDROP=2 IQ=5m
+Bv x g V = max(-{VOUT} + 1m*(V(in,g) + {VOUT} + 3), V(in,g) + {VDROP})
+Ro x y 0.02
+Vs out y 0
+Bi g in I = max(I(Vs), 0) + {IQ}
+.ends
+
+.subckt FONTE_POTENCIA mais menos g VP=50 RW=1 LW=0.5m
+Xa ac1 g ENROL VP={VP} RW={RW} LW={LW} FASE=0
+Xb ac2 g ENROL VP={VP} RW={RW} LW={LW} FASE=180
+Xp ac1 ac2 mais menos PONTE
+* trilho +
+XC16 mais g CFILME C=330n
+XC18 mais g CELETRO C=10000u
+XC20 mais g CCER C=4.7u
+XC22 mais g CELETRO C=10000u
+XC24 mais g CCER C=4.7u
+* trilho -
+XC17 g menos CFILME C=330n
+XC19 g menos CELETRO C=10000u
+XC21 g menos CCER C=4.7u
+XC23 g menos CELETRO C=10000u
+XC25 g menos CCER C=4.7u
+.ends
+
+.subckt FONTE_CONTROLE p12 m12 v5 g VP=16 RW=3 LW=2m
+Xa ac1 g ENROL VP={VP} RW={RW} LW={LW} FASE=0
+Xb ac2 g ENROL VP={VP} RW={RW} LW={LW} FASE=180
+Xp ac1 ac2 in_p in_m PONTE
+XC1 in_p g CFILME C=330n
+XC3 in_p g CELETRO C=10000u
+XC5 in_p g CCER C=7u
+XC2 g in_m CFILME C=330n
+XC4 g in_m CELETRO C=10000u
+XC6 g in_m CCER C=7u
+* 7812
+XU1 in_p g p12 REG78 VOUT=12
+XC7 in_p g CCER C=7u
+XC9 p12 g CELETRO C=1000u ESR=60m
+XC11 p12 g CCER C=7u
+D3 p12 in_p D1N4007E
+* 7912
+XU2 in_m g m12 REG79 VOUT=12
+XC8 g in_m CCER C=7u
+XC10 g m12 CELETRO C=1000u ESR=60m
+XC12 g m12 CCER C=7u
+D4 in_m m12 D1N4007E
+* 7805 a partir do +12 V
+XU3 p12 g v5 REG78 VOUT=5
+XC13 p12 g CCER C=7u
+XC14 v5 g CELETRO C=1000u ESR=60m
+XC15 v5 g CCER C=7u
+D5 v5 p12 D1N4007E
+.ends

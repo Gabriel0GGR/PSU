@@ -1,0 +1,89 @@
+* Qucs 26.1.1  /root/projetos/PSU/qucs/PSU - entrada.sch
+.INCLUDE "/usr/share/qucs-s/xspice_cmlib/include/ngspice_mathfunc.inc"
+.INCLUDE "/root/projetos/PSU/qucs/reguladores.lib"
+.IC v(Vp50) = 44
+.IC v(Vn50) = -44
+.IC v(Vin7812) = 14
+.IC v(Vin7912) = -14
+.IC v(Vp12) = 12
+.IC v(Vn12) = -12
+.IC v(Vcc) = 5
+.OPTION rshunt = 1e12
+VPp _net0 0 DC 0 SIN(0 50 60 0 0 0) AC 50 ACPHASE 0
+RwPp _net0 _net1  1 tc1=0.0 tc2=0.0 
+LwPp _net1 _net2  0.5M 
+DP1a _net2 Vp50 DMOD_DP1a AREA=1.0
+.MODEL DMOD_DP1a D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+DP1b _net3 Vp50 DMOD_DP1b AREA=1.0
+.MODEL DMOD_DP1b D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C116 0 Vp50  330N 
+C118 0 Vp50  10000U 
+C120 0 Vp50  4.7U 
+C122 0 Vp50  10000U 
+C124 0 Vp50  4.7U 
+Rcarga_p50 0 Vp50  1G tc1=0.0 tc2=0.0 
+VCp _net4 0 DC 0 SIN(0 16 60 0 0 0) AC 16 ACPHASE 0
+RwCp _net4 _net5  3 tc1=0.0 tc2=0.0 
+LwCp _net5 _net6  2M 
+DC1a _net6 Vin7812 DMOD_DC1a AREA=1.0
+.MODEL DMOD_DC1a D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+DC1b _net7 Vin7812 DMOD_DC1b AREA=1.0
+.MODEL DMOD_DC1b D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C101 0 Vin7812  330N 
+C103 0 Vin7812  10000U 
+C105 0 Vin7812  7U 
+C107 0 Vin7812  7U 
+XU101  Vin7812 Vp12 0 REG7812 
+D103 Vp12 Vin7812 DMOD_D103 AREA=1.0
+.MODEL DMOD_D103 D (Is=76.9P N=1.45 Cj0=26.5P M=0.333 Vj=0.7 Fc=0.5 Rs=42M Tt=4.32U Kf=0.0 Af=1.0 Bv=1K Ibv=5U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C109 0 Vp12  1000U 
+C111 0 Vp12  7U 
+C113 0 Vp12  7U 
+XU103  Vp12 Vcc 0 REG7805 
+D105 Vcc Vp12 DMOD_D105 AREA=1.0
+.MODEL DMOD_D105 D (Is=76.9P N=1.45 Cj0=26.5P M=0.333 Vj=0.7 Fc=0.5 Rs=42M Tt=4.32U Kf=0.0 Af=1.0 Bv=1K Ibv=5U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C114 0 Vcc  1000U 
+C115 0 Vcc  7U 
+Rcarga_5 0 Vcc  1G tc1=0.0 tc2=0.0 
+Rcarga_p12 0 Vp12  1G tc1=0.0 tc2=0.0 
+VPn _net8 0 DC 0 SIN(0 50 60 0 0 180) AC 50 ACPHASE 180
+RwPn _net8 _net9  1 tc1=0.0 tc2=0.0 
+LwPn _net9 _net3  0.5M 
+DP3a Vn50 _net2 DMOD_DP3a AREA=1.0
+.MODEL DMOD_DP3a D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+DP3b Vn50 _net3 DMOD_DP3b AREA=1.0
+.MODEL DMOD_DP3b D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C117 0 Vn50  330N 
+C119 0 Vn50  10000U 
+C121 0 Vn50  4.7U 
+C123 0 Vn50  10000U 
+C125 0 Vn50  4.7U 
+Rcarga_n50 0 Vn50  1G tc1=0.0 tc2=0.0 
+VCn _net10 0 DC 0 SIN(0 16 60 0 0 180) AC 16 ACPHASE 180
+RwCn _net10 _net11  3 tc1=0.0 tc2=0.0 
+LwCn _net11 _net7  2M 
+DC3a Vin7912 _net6 DMOD_DC3a AREA=1.0
+.MODEL DMOD_DC3a D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+DC3b Vin7912 _net7 DMOD_DC3b AREA=1.0
+.MODEL DMOD_DC3b D (Is=1E-8 N=1.8 Cj0=100P M=0.333 Vj=0.7 Fc=0.5 Rs=0.01 Tt=5U Kf=0.0 Af=1.0 Bv=1000 Ibv=10U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C102 0 Vin7912  330N 
+C104 0 Vin7912  10000U 
+C106 0 Vin7912  7U 
+C108 0 Vin7912  7U 
+XU102  Vin7912 Vn12 0 REG7912 
+D104 Vin7912 Vn12 DMOD_D104 AREA=1.0
+.MODEL DMOD_D104 D (Is=76.9P N=1.45 Cj0=26.5P M=0.333 Vj=0.7 Fc=0.5 Rs=42M Tt=4.32U Kf=0.0 Af=1.0 Bv=1K Ibv=5U Xti=3.0 Eg=1.11 Tcv=0.0 Trs=0.0 Ttt1=0.0 Ttt2=0.0 Tm1=0.0 Tm2=0.0 Tnom=26.85 )
+C110 0 Vn12  1000U 
+C112 0 Vn12  7U 
+Rcarga_n12 0 Vn12  1G tc1=0.0 tc2=0.0 
+
+.control
+
+tran 5e-05 0.6 0 
+write spice4qucs.tr1.plot v(Vcc) v(Vin7812) v(Vin7912) v(Vn12) v(Vn50) v(Vp12) v(Vp50)
+destroy all
+reset
+
+exit
+.endc
+.END

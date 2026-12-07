@@ -1,25 +1,29 @@
-#ifndef DISPLAY_H
-#define DISPLAY_H
-
-#include <avr/io.h>
-#include <avr/interrupt.h>
+#pragma once
 #include <Arduino.h>
-#include <EEPROM.h>
 
-#include "shift.h"
-
+/// LCD HD44780 16x2 em modo de 4 bits, ligado através do 74HC595.
 namespace Display
 {
-    static const uint8_t displaySize=16;
-    void init();
-    void display(unsigned int);
-    void print(char []);
-    void newln();
-    void bckln();
-    void clear();
-    void cursor(bool);
-    void cursor();
-    void right(uint8_t);
-}
+    const uint8_t COLS = 16;
 
-#endif
+    enum Cursor : uint8_t
+    {
+        CURSOR_OFF = 0x0C,
+        CURSOR_ON = 0x0E,
+        CURSOR_BLINK = 0x0F
+    };
+
+    void init();
+    void clear();
+    void setCursor(uint8_t row, uint8_t col);
+    void cursor(Cursor mode);
+    void write(char c);
+    /// @brief Imprime um texto que está na RAM.
+    void print(const char *text);
+    /// @brief Imprime um texto que está na flash (use com PSTR("...")).
+    void print_P(PGM_P text);
+    /// @brief Escreve uma linha inteira (texto na flash), completando com espaços.
+    void line_P(uint8_t row, PGM_P text);
+    /// @brief Escreve uma linha inteira (texto na RAM), completando com espaços.
+    void line(uint8_t row, const char *text);
+}

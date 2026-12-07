@@ -1,0 +1,88 @@
+* Modelos usados por psu.cir
+
+.include "../../Power Supply/LM324.ti.lib"
+
+* Transistores de sinal (modelos usuais dos fabricantes)
+.model Q2N2222 NPN(IS=14.34f XTI=3 EG=1.11 VAF=74.03 BF=255.9 NE=1.307 ISE=14.34f IKF=.2847
++ XTB=1.5 BR=6.092 NC=2 ISC=0 IKR=0 RC=1 CJC=7.306p MJC=.3416 VJC=.75 FC=.5 CJE=22.01p
++ MJE=.377 VJE=.75 TR=46.91n TF=411.1p ITF=.6 VTF=1.7 XTF=3 RB=10)
+.model Q2N2907 PNP(IS=650.6E-18 XTI=3 EG=1.11 VAF=115.7 BF=231.7 NE=1.829 ISE=54.81f IKF=1.079
++ XTB=1.5 BR=3.563 NC=2 ISC=0 IKR=0 RC=.715 CJC=14.76p MJC=.5383 VJC=.75 FC=.5 CJE=19.82p
++ MJE=.3357 VJE=.75 TR=111.3n TF=603.7p ITF=.65 VTF=5 XTF=1.7 RB=10)
+
+* Médios (aproximados)
+.model QBD139 NPN(IS=1e-13 BF=150 VAF=100 IKF=1 RB=1 RC=0.1 CJC=30p CJE=100p TF=1n TR=100n)
+.model QBD140 PNP(IS=1e-13 BF=150 VAF=100 IKF=1 RB=1 RC=0.1 CJC=60p CJE=150p TF=1n TR=100n)
+
+* Darlingtons de potência: dois transistores + resistores internos (datasheet TIP142/147)
+.subckt TIP142 c b e
+Q1 c b m QPWR_N
+Q2 c m e QPWR_N 10
+R1 b m 8k
+R2 m e 120
+D1 e c DFREE
+.ends
+.subckt TIP147 c b e
+Q1 c b m QPWR_P
+Q2 c m e QPWR_P 10
+R1 b m 8k
+R2 m e 120
+D1 c e DFREE
+.ends
+.model QPWR_N NPN(IS=1e-12 BF=60 VAF=100 IKF=5 RB=1 RC=0.02 CJC=200p CJE=500p TF=50n)
+.model QPWR_P PNP(IS=1e-12 BF=60 VAF=100 IKF=5 RB=1 RC=0.02 CJC=300p CJE=600p TF=50n)
+.model DFREE D(IS=1e-12 RS=0.05)
+
+* Diodos
+.model DZ5V1 D(IS=1n RS=5 N=1.5 BV=5.1 IBV=20m CJO=200p)
+.model DZ12 D(IS=1n RS=10 N=1.5 BV=12 IBV=20m CJO=100p)
+.model D1N4007 D(IS=7.03n RS=0.034 N=1.81 EG=1.05 XTI=5 BV=1000 IBV=0.1 CJO=10p VJ=0.7 M=0.5 TT=100n)
+
+* Amp-op "ideal" do Proteus (U6): ganho 1e6, saída limitada a +-12 V, Zo = 1 ohm
+.subckt OPAMP_IDEAL inp inn out
+Rin inp inn 100meg
+B1 x 0 V = 12*tanh(1e6*(V(inp)-V(inn))/12)
+Ro x out 1
+.ends
+
+* Relé de 12 V: bobina de 240 ohm, fecha acima de 8,4 V e abre abaixo de 4 V
+.subckt RELAY12V c1 c2 com nc no
+Rcoil c1 x 240
+Lcoil x c2 0.2
+Bctl ctl 0 V = abs(V(c2)-V(c1))
+Sno com no ctl 0 SWON
+Bnot nctl 0 V = 12 - V(ctl)
+Snc com nc nctl 0 SWOFF
+.ends
+.model SWON SW(VT=6.2 VH=2.2 RON=0.1 ROFF=1e9)
+.model SWOFF SW(VT=5.8 VH=2.2 RON=0.1 ROFF=1e9)
+
+* TL431 (referência shunt ajustável, Vref = 2,495 V) - modelo comportamental:
+* corrente de catodo cresce com V(ref)-Vref (gm alto, ~10 A/V), suave para convergir;
+* não conduz com o catodo abaixo de ~1,5 V. Corrente de ref desprezível.
+.subckt TL431 k a ref
+Bk k a I = 10*ln(1+exp(400*(V(ref,a)-2.495)))/400 * (0.5+0.5*tanh((V(k,a)-1.5)/0.2)) + 0.3m*(0.5+0.5*tanh((V(k,a)-1.5)/0.2))
+Ck k a 10p
+.ends
+
+* TL431 com dinâmica (para estudar estabilidade): transcondutância de ~3 A/V com um polo
+* em ~1,5 kHz (com 230 ohm de carga dá ~57 dB e cruza 0 dB perto de 1 MHz, como a curva
+* "small-signal voltage amplification" do datasheet), 20 pF no catodo e corrente mínima de 0,3 mA.
+.subckt TL431D k a ref
+Be e a V = V(ref,a) - 2.495
+Rp e p 1k
+Cp p a 106n
+Bk k a I = 3*0.001*ln(1 + exp(V(p,a)/0.001)) * (0.5+0.5*tanh((V(k,a)-1.5)/0.2)) + 0.3m*(0.5+0.5*tanh((V(k,a)-1.5)/0.2))
+Ck k a 20p
+.ends
+
+* Buffer LVC (74LVC1G34, 1G17, 2G34; uma porta) alimentado pela referência: a saída vai de 0 a V(vcc).
+* A entrada aceita 5 V com qualquer VCC. Saída = V(vcc) x pino/5 (exato com o pino em 0 ou 5 V;
+* com o PWM trocado pela média, dá duty x V(vcc)). ~7 ohm de saída; a corrente que a porta
+* fornece sai da alimentação (vcc), a que ela absorve vai ao GND.
+.subckt BUF125 a y vcc
+Bv x 0 V = V(vcc)*min(max(V(a)/5, 0), 1)
+Ro x z 7
+Vs z y 0
+Bi vcc 0 I = max(I(Vs), 0)
+.ends

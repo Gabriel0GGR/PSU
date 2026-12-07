@@ -1,0 +1,94 @@
+# Inicialização, menu SET, SHOW (valores ajustados) e POWER (relé + medidas)
+# sem calibração aqui: o erro de modo comum da corrente fica de fora (é testado em 02_calibration)
+cm 0 0
+cm 1 0
+run 300
+expect "  Power Supply"
+expect "Gabriel Devices"
+run 3000
+echo "--- A abertura fica até uma tecla (como no original)"
+expect "  Power Supply"
+expectrelay 0
+key B
+lcd
+expect "+05.00"
+expect "+1.000"
+
+echo "--- SET: apresentação, modelo, valores finais no modelo e depois SHOW"
+key A
+lcd
+expect " SET VOLTAGE + -"
+expect " SET CURRENT + -"
+run 1100
+expect "V +__.__ -__.__"
+keys 1200
+keys 0900
+lcd
+keys 1000
+keys 0500
+lcd
+expect "V +12.00 -09.00"
+expect "I +1.000 -0.500"
+run 2100
+lcd
+expect "+12.00"
+expect "+1.000"
+expect "-09.00"
+expect "-0.500"
+expectduty 0 0
+
+echo "--- POWER: fecha o relé, sobe a tensão e mostra as medidas"
+key C
+run 2000
+lcd
+state
+expectrelay 1
+expectduty 0 1
+expectmark 1
+expectmeas 0 0.6 0.02
+expectmeas 1 0.6 0.02
+expectv 0 12.0 0.6
+expectv 1 9.0 0.6
+
+echo "--- SHOW: valores ajustados; SHOW de novo volta às medidas"
+key B
+expect "+12.00"
+expect "+1.000"
+key B
+run 500
+expectmeas 0 0.6 0.02
+expectmeas 1 0.6 0.02
+
+echo "--- POWER: desliga, abre o relé e volta a mostrar os ajustes"
+key C
+run 300
+lcd
+state
+expectrelay 0
+expectduty 0 0
+expectv 0 0 0.01
+expect "+12.00"
+expect "+1.000"
+
+echo "--- SET: campos em zero seguem a regra original"
+keys A 1500
+key #
+run 50
+lcd
+expect "V +15.00 -15.00"
+expect "I +3.000 -3.000"
+run 2100
+keys A #
+run 50
+expect "V +05.00 -05.00"
+run 2100
+echo "--- SET: 0 digitado vale Vmin (0,00 V de fábrica); só uma saída digitada copia"
+keys A 0000 1000 #
+run 50
+expect "V +00.00 -10.00"
+run 2100
+keys A D 1500 #
+run 50
+expect "V +05.00 -05.00"
+expect "I +1.500 -1.500"
+run 2100

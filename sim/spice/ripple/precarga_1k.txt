@@ -1,0 +1,9 @@
+pré-carga 1k: margem de fase (0,5/5/20/38 V) e ripple de 120 Hz com 0,7 Vpp no trilho
+carga 0 A    0.5 V | + MF   73° (  2239 Hz)  - MF   63° (  2113 Hz) | ripple + 0.048 mV  - 0.052 mV
+carga 0 A    5.0 V | + MF   73° (  2239 Hz)  - MF   63° (  2113 Hz) | ripple + 0.051 mV  - 0.055 mV
+carga 0 A   20.0 V | + MF   74° (  2239 Hz)  - MF   64° (  2113 Hz) | ripple + 0.063 mV  - 0.067 mV
+carga 0 A   38.0 V | + MF   69° (  1884 Hz)  - MF   60° (  1778 Hz) | ripple + 0.086 mV  - 0.092 mV
+carga 2.5 A    0.5 V | + MF   87° (  5309 Hz)  - MF   69° (  4467 Hz) | ripple + 0.239 mV  - 0.252 mV
+carga 2.5 A    5.0 V | + MF   87° (  5012 Hz)  - MF   70° (  4217 Hz) | ripple + 0.261 mV  - 0.275 mV
+carga 2.5 A   20.0 V | + MF   85° (  3548 Hz)  - MF   70° (  3162 Hz) | ripple + 0.359 mV  - 0.377 mV
+carga 2.5 A   38.0 V | + MF   78° (  2512 Hz)  - MF   66° (  2239 Hz) | ripple + 0.565 mV  - 0.593 mV

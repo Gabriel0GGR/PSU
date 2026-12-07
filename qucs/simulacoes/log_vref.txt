@@ -1,0 +1,4 @@
+12V_sem_carga   pedido ± 12.0 V  sem carga  | +  11.885 V   0.039 mVpp | - -12.022 V   0.023 mVpp | I+ 0.000 A  I- -0.000 A  (36 s)
+30V_2.5A        pedido ± 30.0 V  12.00 ohm  | +  29.707 V   0.112 mVpp | - -30.047 V   0.042 mVpp | I+ 2.455 A  I- -2.483 A  (35 s)
+2V_2.5A         pedido ±  2.0 V  0.80 ohm   | +   1.984 V   0.024 mVpp | -  -2.009 V   0.009 mVpp | I+ 2.205 A  I- -2.232 A  (34 s)
+38V_2.5A        pedido ± 38.0 V  15.20 ohm  | +  37.629 V   0.072 mVpp | - -38.059 V   0.027 mVpp | I+ 2.459 A  I- -2.488 A  (35 s)

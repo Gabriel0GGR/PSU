@@ -1,0 +1,15 @@
+# Horas ligado (POH). Simula 16 minutos: demora alguns minutos para rodar.
+run 2000
+echo "--- Horas ligado: 16 minutos (grava na EEPROM a cada 15)"
+run 965000
+keys D 3
+lcd
+expect "0.2 h"
+reset
+run 2000
+keys D 3
+lcd
+expect "0.2 h"
+key 0
+key *
+expect "V +"

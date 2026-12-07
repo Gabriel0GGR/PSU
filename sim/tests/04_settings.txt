@@ -1,0 +1,100 @@
+# Menu SETTINGS: contraste, persistência na EEPROM e cancelamento da calibração
+run 2000
+key D
+lcd
+expect "1-CR 2-CAL 3-POH"
+expect "4-PROG 5-OCP *EX"
+
+echo "--- Contraste"
+key 1
+lcd
+expect "Contrast     200"
+keys 4 4 3
+lcd
+state
+expect "Contrast     181"
+key *
+key 1
+expect "Contrast     200"
+keys 6 6 6 1 #
+expect "1-CR 2-CAL 3-POH"
+state
+
+echo "--- Reset: o contraste gravado (229) é restaurado"
+reset
+run 2000
+state
+keys D 1
+expect "Contrast     229"
+keys * *
+
+echo "--- Calibração: reset de fábrica e cancelamento no meio"
+keys D 2 5
+expect "Reset all cal?"
+key #
+expect "Calibration"
+run 2500
+key 1
+key #
+run 2500
+expect "V+ 1/6"
+state
+expectv 0 1.0 0.15
+key D
+expect "1V+ 2V- 3I+ 4I-"
+expectduty 0 0
+run 500
+expectv 0 0 0.05
+
+echo "--- Limites (CAL -> 6:LIM): Vmin 0,50 V, Vmax 20 V, Imax 1,5 A"
+expect "1V+ 2V- 3I+ 4I-"
+keys 6
+lcd
+expect "V00.00-45.00 #ok"
+expect "Imax 3.000A"
+keys 0050 2000 1500
+lcd
+expect "Saved  I<1.500A"
+expect "V 00.50 a 20.00"
+run 2500
+expect "1V+ 2V- 3I+ 4I-"
+keys * *
+keys A 3000 3000 2000 2000
+run 2100
+run 300
+lcd
+expect "+20.00"
+expect "+1.500"
+expect "-20.00"
+expect "-1.500"
+
+echo "--- Limite sobrevive a um reset; * sai sem mudar"
+reset
+run 2500
+keys D 2 6
+expect "V00.50-20.00 #ok"
+key *
+expect "1V+ 2V- 3I+ 4I-"
+
+echo "--- Saída abaixo de 1 V"
+keys * *
+keys A 0050 0080 #
+run 2100
+key C
+run 3000
+lcd
+expectv 0 0.5 0.1
+expectv 1 0.8 0.1
+key C
+
+echo "--- SET: digitar 0 dá Vmin (0,50 V); não digitar dá 5 V"
+run 2100
+keys A 0000 0000 #
+run 50
+lcd
+expect "V +00.50 -00.50"
+run 2100
+keys A #
+run 50
+expect "V +05.00 -05.00"
+run 2100

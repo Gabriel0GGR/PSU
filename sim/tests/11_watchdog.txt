@@ -1,0 +1,36 @@
+# Watchdog: sem quadros novos do ADC (ou com o loop travado), o chip reinicia e a saída desliga.
+run 2000
+expectwdt 1
+keys A 1200 1200 1000 1000
+run 2100
+load 0 100
+load 1 100
+key C
+run 3000
+expectrelay 1
+expectv 0 12.0 0.6
+
+echo "--- ADC parado: o watchdog reinicia o chip e a saída desliga"
+adcstop
+run 600
+state
+expectwdt 1 1
+expectrelay 0
+expectduty 0 0
+expectduty 1 0
+run 300
+expectv 0 0 0.05
+expectv 1 0 0.05
+
+echo "--- Depois do reinício: medidas de volta, sem novos reinícios, saída só volta com POWER"
+run 3000
+expectwdt 1 1
+expectrelay 0
+key B
+lcd
+expect "V +12.00 -12.00"
+key C
+run 3000
+expectrelay 1
+expectv 0 12.0 0.6
+expectwdt 1 1

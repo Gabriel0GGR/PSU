@@ -1,0 +1,10 @@
+* Buffer LVC (74LVC1G34, 1G17, 2G34; uma porta) para o Qucs-S (componente "SpLib", símbolo automático de
+* 3 pinos: 1 = entrada A (em cima, à esquerda), 2 = saída Y (em cima, à direita), 3 = alimentação
+* (embaixo); o GND é o nó 0). Mesmo modelo de sim/spice/models.lib: saída = V(vcc) x pino / 5
+* (exato com o pino em 0 ou 5 V), 7 ohm; a corrente fornecida sai da alimentação.
+.subckt BUF125 a y vcc
+Bv x 0 V = V(vcc)*min(max(V(a)/5, 0), 1)
+Ro x z 7
+Vs z y 0
+Bi vcc 0 I = max(I(Vs), 0)
+.ends

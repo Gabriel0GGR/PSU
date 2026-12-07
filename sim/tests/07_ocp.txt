@@ -1,0 +1,132 @@
+# Proteção de sobrecorrente travada (OCP): a saída desliga e só volta com POWER
+noise 1
+run 2000
+keys A 1200 1200 1000 1000
+run 2100
+
+echo "--- Menu: saída + em OCP, - continua só limitando (CC), espera de 0,10 s"
+keys D 5
+lcd
+expect "+:CC   -:CC"
+key 1
+expect "+:OCP  -:CC"
+key #
+lcd
+expect "OCP delay 0.05s"
+keys 010
+expect "Protection"
+run 1600
+expect "1-CR 2-CAL 3-POH"
+key *
+run 100
+
+echo "--- Carga normal (0,12 A): fica ligada"
+load 0 100
+load 1 100
+key C
+run 2000
+lcd
+expectrelay 1
+expectmark 1
+expectv 0 12.0 0.6
+
+echo "--- Curto na saída +: desarma depois da espera e o relé abre"
+load 0 0.2
+run 60
+expectrelay 1
+# desarmado (0,10 s), relé ainda abrindo: a saída - desce junto, não dispara
+run 80
+expectv 1 3 3
+run 520
+lcd
+state
+expect "OCP trip: +"
+expect "C:power on again"
+expectrelay 0
+expectduty 0 0
+expectduty 1 0
+expectv 0 0 0.05
+expectv 1 0 0.05
+
+echo "--- Tirando o curto, continua desligada (travada)"
+load 0 100
+run 2000
+expect "OCP trip: +"
+expectrelay 0
+key 1
+run 100
+lcd
+expect "V +12.00 -12.00"
+run 1000
+expectrelay 0
+
+echo "--- POWER religa"
+key C
+run 2000
+lcd
+expectrelay 1
+expectv 0 12.0 0.6
+
+echo "--- Saída - em CC: curto nela só limita a corrente, não desarma"
+load 1 0.2
+run 3000
+lcd
+expectrelay 1
+expectmark 2
+expecti 1 1.0 0.15
+load 1 100
+run 2000
+expectmark 1
+
+echo "--- Espera de 2,00 s: segura a corrente no limite e só desarma depois"
+keys D 5 # 200
+run 1600
+key *
+run 100
+load 0 0.2
+run 1000
+lcd
+expectrelay 1
+expectmark 2
+expecti 0 1.0 0.15
+run 1500
+lcd
+expect "OCP trip: +"
+expectrelay 0
+
+echo "--- Reiniciar não religa a saída e a opção fica gravada"
+load 0 100
+reset
+run 2000
+expectrelay 0
+key B
+keys D 5
+lcd
+expect "+:OCP  -:CC"
+key #
+expect "OCP delay 2.00s"
+keys 000
+run 1600
+key *
+run 100
+
+echo "--- Lista 5 V / 12 V num resistor de 10 ohm com limite de 0,8 A: desarma no passo 2"
+keys A 0500 0500 0800 0800
+run 2100
+load 0 10
+keys D 4 1 4 1
+keys 0500 0010
+keys 1200 0050
+key #
+key 0
+expect "Program saved"
+run 2000
+key C
+run 600
+expectrelay 1
+expectv 0 5.0 0.4
+run 1200
+lcd
+expect "OCP trip: +"
+expect "step 2"
+expectrelay 0

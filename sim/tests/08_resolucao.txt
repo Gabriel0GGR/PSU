@@ -1,0 +1,60 @@
+# Resolução de 14 bits: dither do PWM (N / N+1 a cada período) e leitura do ADC de 256 conversões.
+# Depois de calibrar, a saída fica mais parada (sem o vai e vem de um passo de 11,5 mV do PWM de
+# 12 bits) e o display mostra a média de 14 bits.
+noise 1
+run 2000
+
+echo "--- Calibração de tensão CH1"
+keys D 2 1 #
+run 2500
+dmm 0
+run 2500
+dmm 0
+run 2500
+dmm 0
+run 2500
+dmm 0
+run 2500
+dmm 0
+run 2500
+dmm 0
+run 2500
+key *
+run 300
+key *
+run 300
+
+echo "--- 12,34 V sem carga: erro e variação lenta"
+keys A 1234 1234 1000 1000
+run 2100
+key C
+run 4000
+expectv 0 12.34 0.006
+expectpp 0 10000 5
+lcd
+expect "V +12.34"
+# (corrente não calibrada neste roteiro: só a tensão importa)
+expectmeas 0 0.01 0.1
+
+echo "--- 7,50 V"
+key C
+keys A 0750 0750 1000 1000
+run 2100
+key C
+run 4000
+expectv 0 7.50 0.006
+# limite de ~2 passos de 14 bits (2,9 mV cada): com outras sementes do ruído (SIM_SEED) a variação
+# a 7,5 V fica entre 3 e 5,5 mV, igual no firmware antigo e no atual
+expectpp 0 10000 6
+expect "V +07.50"
+
+echo "--- 3,00 V"
+key C
+keys A 0300 0300 1000 1000
+run 2100
+key C
+run 4000
+expectv 0 3.00 0.006
+expectpp 0 10000 6
+expect "V +03.00"
+key C

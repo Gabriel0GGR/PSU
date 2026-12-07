@@ -1,0 +1,10 @@
+* Qucs 26.1.1  /root/projetos/PSU/qucs/simulacoes/sonda/sonda.sch
+.INCLUDE "/usr/share/qucs-s/xspice_cmlib/include/ngspice_mathfunc.inc"
+.INCLUDE "/root/projetos/PSU/sim/spice/fonte_entrada.lib"
+XX1  n170_170 n230_170 n170_230 REG78 VOUT=12
+
+.control
+
+exit
+.endc
+.END
