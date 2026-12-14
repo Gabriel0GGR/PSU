@@ -1,0 +1,76 @@
+* Comutação automática 127/220 V (versão final, enxuta)
+* Detector de 220 V no lado da rede (PC817), trava a tiristor que descarrega o temporizador,
+* 1 comparador (1/2 LM393) e 1 relé 4PDT (K). Sem relé de entrada: os trafos ligam já em série.
+* Cenário: rede VRMS até TSTEP, depois VRMS2; desligada entre TOFF e TON2.
+.param VRMS=127 VRMS2=127 TSTEP=10 TOFF=10 TON2=10 CTR=0.5
+
+Bamp amp 0 V = (time<{TSTEP} ? {VRMS} : {VRMS2})*1.41421*((time>{TOFF} && time<{TON2}) ? 0 : 1)
+Bl l 0 V = V(amp)*sin(2*3.14159265*60*time)
+
+* ---- lado da rede: meia onda, 2x15k, zeners 100+100+22 V, LED do PC817 ----
+D1 l a D1N4007
+R1 a b 15k
+R2 b c 15k
+Dz1 d c DZ100
+Dz2 e d DZ100
+Dz3 f e DZ22
+Vsen f g 0
+Dled g 0 DLED
+
+* ---- HLK-PM12: 12 V isolado, sobe em ~100 ms com a rede e cai quando ela some ----
+Bhlk v12r 0 V = (V(amp) > 100 ? 12 : 0)
+Rh v12r v12 100
+Ch v12 0 300u
+
+* ---- fototransistor (CTR) -> gate do tiristor (10k // 10 nF) ----
+Gph v12 gate cur = {CTR}*max(I(Vsen),0)*min(max(V(v12,gate)/0.5,0),1)
+Rgk gate 0 10k
+Cgk gate 0 10n
+* tiristor 2N5060 (modelo de 2 transistores), anodo por 680 ohm do +12 V
+Ra v12 lat 680
+Xscr lat gate 0 SCR
+
+* ---- referências e temporizador ----
+R5 v12 r4 20k
+R6 r4 0 10k
+Rt v12 tim 1Meg
+Ct tim 0 1u
+Dt tim v12 D1N4148
+* trava -> descarrega TIM
+R9 tim tc 220
+D4 tc lat D1N4148
+
+* ---- U1a (1/2 LM393, coletor aberto; chave fechada = saída em 0): segura K enquanto TIM < 4 V ----
+Rpb v12 k2b 10k
+Sb k2b 0 r4 tim SWC
+
+* relé K: NPN + bobina; fecha ~8 ms (atraso mecânico)
+Bk2 k2drv 0 V = V(k2b) > 1.5 ? 1 : 0
+Rk2 k2drv k2 8k
+Ck2 k2 0 1u
+
+.subckt SCR a g k
+Qp g2 n1 a QP
+Qn n1 g2 k QN
+Rg g g2 10
+.model QP PNP(BF=1 IS=1e-14 CJE=2p)
+.model QN NPN(BF=100 IS=1e-14 CJE=2p)
+.ends
+.model SWC SW(VT=0 VH=0.05 RON=50 ROFF=100Meg)
+.model D1N4007 D(IS=7.03n RS=0.034 N=1.81 BV=1000 IBV=0.1 CJO=10p)
+.model D1N4148 D(IS=2.5n RS=0.6 N=1.75 BV=100 CJO=2p)
+.model DZ100 D(IS=1n N=1.5 BV=100 IBV=1m RS=50)
+.model DZ22 D(IS=1n N=1.5 BV=22 IBV=1m RS=15)
+.model DLED D(IS=1.4e-15 N=1.5 RS=2)
+
+.tran 20u {TEND} 0 50u uic
+.control
+run
+meas tran t_v12 when v(v12)=10 rise=1
+meas tran t_lat when v(lat)=4 fall=1
+meas tran t_k2on when v(k2)=0.63 rise=LAST
+meas tran t_k2off when v(k2)=0.37 fall=LAST
+meas tran iled_pk max i(vsen)
+meas tran k2_fim find v(k2) at=FIMT
+.endc
+.end

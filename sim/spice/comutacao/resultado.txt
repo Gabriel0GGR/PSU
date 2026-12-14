@@ -1,0 +1,12 @@
+caso                                        12V ok   trava  K liga* K solta*  LED pico  final
+127 V nominal                                 55ms       —    450ms        —       0uA  127 (paralelo, tap AZ)
+127 V +10% (140 V)                            55ms       —    450ms        —       0uA  127 (paralelo, tap AZ)
+127 V +20% (152 V), CTR 1                     55ms       —    450ms        —       0uA  127 (paralelo, tap AZ)
+220 V nominal                                 83ms       —        —        —    2899uA  220 (série, tap VM)
+220 V -15% (187 V)                            82ms       —        —        —    1354uA  220 (série, tap VM)
+220 V -15% (187 V), CTR 0,2                   82ms       —        —        —    1354uA  220 (série, tap VM)
+220 V -25% (165 V), CTR 0,2                   82ms       —        —        —     330uA  220 (série, tap VM)
+127 V e surto p/ 220 V em 2 s                 55ms  2002ms    450ms   2010ms    2899uA  220 (série, tap VM)
+220 V, cai p/ 150 V em 2 s                    83ms       —        —        —    2899uA  220 (série, tap VM)
+220 V, falta 300 ms, volta em 127 V           83ms       —   2735ms   2059ms    2899uA  127 (paralelo, tap AZ)
+* = último evento (no caso da falta, o pulso com o 12 V em 1,9 V é ignorado: o relé não fecha)

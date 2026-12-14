@@ -1,0 +1,28 @@
+* 61_c_25V_0.67
+Bp pt 0 V = (3) * max(0, 50.0 - 3.6666666666666665*(3) - 25)
+Vamb amb 0 dc 40.0
+Bj1 amb j1 I = 0.37 * v(pt)
+Cj1 j1 amb 0.2 ic=0
+Rjc1 j1 c1 1.0
+Cc1 c1 amb 1.5 ic=0
+Rcs1 c1 base 0.15
+Bj2 amb j2 I = 0.33 * v(pt)
+Cj2 j2 amb 0.2 ic=0
+Rjc2 j2 c2 1.0
+Cc2 c2 amb 1.5 ic=0
+Rcs2 c2 base 0.15
+Bj3 amb j3 I = 0.3 * v(pt)
+Cj3 j3 amb 0.2 ic=0
+Rjc3 j3 c3 1.0
+Cc3 c3 amb 1.5 ic=0
+Rcs3 c3 base 0.15
+Cb base amb 58.0 ic=0
+Rbf base aleta 0.08
+Ca aleta amb 69.0 ic=0
+Rsa aleta amb 0.67
+.tran 0.5 1800 0 1 uic
+.control
+run
+wrdata /root/projetos/PSU/sim/spice/termico/61_c_25V_0.67.dat v(j1) v(base) v(aleta) v(pt)
+.endc
+.end

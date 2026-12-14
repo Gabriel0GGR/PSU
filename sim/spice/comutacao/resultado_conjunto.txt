@@ -1,0 +1,26 @@
+cenário                                     K liga K solta   trava  crowbar  fusível I fus pk   LED A/B pk  W1 rms  AZ rms  ±50 V  ±12 V  I²t F1
+127 V nominal                                450ms       —       —        —        —       6A    0.0/0.0mA    127V    127V  47.0V  13.6V     0.3
+127 V +10% (140 V), PC817 sensível           450ms       —       —        —        —       7A    0.0/0.0mA    140V    140V  51.9V  15.1V     0.4
+220 V nominal                                    —       —       —        —        —       7A    0.0/0.0mA    110V    127V  40.7V  13.7V     0.2
+220 V +10% (242 V)                               —       —       —        —        —       7A    0.0/0.0mA    121V    140V  44.8V  15.2V     0.3
+220 V -10% (198 V), PC817 fraco                  —       —       —        —        —       6A    0.0/0.0mA     99V    114V  36.5V  12.3V     0.2
+FALHA: 220 V, detector morto                 449ms   551ms   565ms  454.0ms    454ms     536A    5.6/5.7mA      0V      0V  35.6V   0.3V    50.0  [triac: pico 530 A, I²t 48.7 A²s]
+FALHA: 198 V, detector morto                 449ms   557ms   572ms  470.6ms    471ms     482A    5.4/5.4mA      0V      0V  47.1V   0.4V    50.0  [triac: pico 481 A, I²t 49.2 A²s]
+FALHA: 220 V, K colado em 127                    —       —       —    4.1ms      4ms     536A    5.5/5.6mA      0V      0V  27.5V   2.2V    50.0  [triac: pico 519 A, I²t 47.2 A²s]
+FALHA: 220 V, só Kc colado (Unitel)              —       —       —    4.0ms      4ms     536A    0.0/5.6mA      0V      0V  12.9V   2.1V    50.0  [triac: pico 530 A, I²t 49.0 A²s]
+127 V, sobe p/ 220 V em 1,0 s (neutro)       450ms  1009ms  1002ms 1004.0ms   1004ms     536A    5.7/5.7mA      0V      0V  45.5V   3.5V    50.0  [triac: pico 531 A, I²t 48.8 A²s]
+127 V + surto 1 kV em 1,0 s, MOC 1 mA        450ms  1011ms  1004ms        —        —     120A    0.9/0.8mA     63V     73V  45.0V   7.7V     0.5
+220 V + surto 1 kV em 1,0 s, MOC 1 mA            —       —       —        —        —     148A    0.0/0.0mA    110V    127V  40.7V  13.7V     0.7
+127 V nominal, MOC 1 mA (troca do relé)      450ms       —       —        —        —       6A    0.0/0.0mA    127V    127V  47.0V  13.6V     0.3
+220 V, falta 300 ms, volta em 127 V         1732ms       —       —        —        —       7A    0.0/0.0mA    127V    127V  47.0V  13.6V     0.3
+
+Notas:
+- crowbar = instante em que o MOC dispara o triac; fusível = instante em que a integral de i² no F1 passa de 50 A²s (estimativa
+  de fusão de um T 4 A cerâmico). Rede com 0,5 Ω (2 Ω nos casos de surto, gerador de surto IEC). Trafos lineares (sem saturação).
+- IFT = 5 mA (pior caso do MOC3023) nos casos de falha; 1 mA (MOC muito sensível) nos casos de surto e troca do relé (pior caso
+  para disparo falso). LED A/B pk = pico de corrente nos LEDs dos MOC.
+- I fus pk de 5–9 A nos casos normais = carga dos capacitores dos retificadores ao ligar (I²t ≪ 50 A²s).
+- No caso "127 V + surto", o detector de 220 V trava (K solta em 1011 ms) e a fonte fica em série/meia tensão até tirar da tomada:
+  comportamento seguro, igual à trava dos kits AVS. O crowbar não dispara (LED 0,8 mA < 1 mA).
+- "K colado" e "só Kc colado": os contatos ficam em NA desde o início (a coluna K liga não se aplica).
+- Relé modelado: fecha só com a bobina acima de 8 V; ~1,6 ms sem contato na troca; abertura instantânea (pior caso de pico).

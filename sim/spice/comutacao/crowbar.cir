@@ -1,0 +1,21 @@
+* Crowbar: zener + MOC3023 medindo a tensão sobre um enrolamento (PT-VM) -> dispara o triac de curto
+.param VRMS=127
+Bw w 0 V = {VRMS}*1.41421*sin(2*3.14159265*60*time)
+D1 w a DN
+R1 a b 2.2k
+R2 b c 2.2k
+Dz1 d c DZ100
+Dz2 e d DZ100
+Dz3 f e DZ39
+Vled f g 0
+Dled g 0 DLED
+.model DN D(IS=7n RS=0.03 N=1.8 BV=1000)
+.model DZ100 D(IS=1n N=1.5 BV=100 IBV=1m RS=50)
+.model DZ39 D(IS=1n N=1.5 BV=39 IBV=1m RS=25)
+.model DLED D(IS=1.4e-15 N=1.5 RS=2)
+.tran 10u 0.05
+.control
+run
+meas tran iled max i(Vled)
+.endc
+.end
