@@ -1,0 +1,214 @@
+* CONJUNTO: rede + fusível + MOV + lógica de comutação + relé K (4 reversíveis) + trafo de potência
+* (2 primários) + Unitel (0-127-220) + retificadores + CROWBAR (2 detectores -> MOC3023 -> triac F-N).
+* Parâmetros do cenário:
+*   VRMS até TSTEP, depois VRMS2; rede desligada entre TOFF e TON2
+*   CTR   sensibilidade do PC817 (0 = detector de 220 V morto)
+*   WELD  1 = contatos Ka/Kb/Kc colados em NA (paralelo/127) desde o início
+*   KCF   1 = só o Kc colado em NA (Unitel no tap de 127)
+*   IFT   corrente do LED do MOC3023 que dispara o triac (5 mA = pior caso do datasheet; 1 mA = MOC muito sensível)
+*   RSRC  impedância da rede (ohm); SURGE amplitude do surto (V) em TSURGE
+.param VRMS=127 VRMS2=127 TSTEP=10 TOFF=10 TON2=10 CTR=0.5 WELD=0 KCF=0 IFT=5m RSRC=0.5 SURGE=0 TSURGE=10 I2T=50 CGK=10n TEND=1.5
+
+* ---------------- rede ----------------
+Bamp amp 0 V = (time<{TSTEP} ? {VRMS} : {VRMS2})*1.41421*((time>{TOFF} && time<{TON2}) ? 0 : 1)
+Bl l0 0 V = V(amp)*sin(2*3.14159265*60*time)
+Vsurge l1 l0 PWL(0 0 {TSURGE} 0 {TSURGE+1.2u} {SURGE} {TSURGE+50u} {SURGE/2} {TSURGE+150u} 0)
+Rsrc l1 l2 {RSRC}
+Rlsrc l2 fin 1m
+* fusível F1: abre quando a integral de i² passa de I2T (A²s)
+Sf fin f fctl 0 SWF
+* (sem capacitância parasita: a simulação fica muito lenta; o pior caso de surto ao abrir contato fica com o modelo)
+Vfs f fp 0
+Bi2t 0 i2t I = I(Vfs)*I(Vfs)
+Ci2t i2t 0 1
+Ri2t i2t 0 1e12
+Bfctl fctl 0 V = {I2T} - V(i2t)
+* MOV 14D431K (~650 V a poucos A, ~710 V a 50 A)
+Dm1 fp mm DMOV
+Dm2 0 mm DMOV
+
+* ---------------- HLK-PM12 (12 V isolado; segue o pico da rede depois do fusível) ----------------
+Babs ab 0 V = abs(V(fp))
+Dpk ab pk DN
+Cpk pk 0 1u
+Rpk pk 0 100k
+Bhlk v12r 0 V = (V(pk) > 140 ? 12 : 0)
+Rh v12r v12 100
+Ch v12 0 300u
+
+* ---------------- detector de 220 V (lado da rede) ----------------
+D1 fp a DN
+R1 a b 15k
+R2 b c 15k
+Dz1 d c DZ100
+Dz2 e d DZ100
+Dz3 fz e DZ22
+Vsen fz g 0
+Dled g 0 DLED
+
+* ---------------- lógica (folha 2) ----------------
+Gph v12 gate cur = {CTR}*max(I(Vsen),0)*min(max(V(v12,gate)/0.5,0),1)
+Rgk gate 0 10k
+Cgk gate 0 {CGK}
+Ra v12 lat 680
+Xscr lat gate 0 SCR
+R5 v12 r4 20k
+R6 r4 0 10k
+Rt v12 tim 1Meg
+Ct tim 0 1u
+Dt tim v12 D1N4148
+R9 tim tc 220
+D4 tc lat D1N4148
+Rpb v12 k2b 10k
+Sb k2b 0 r4 tim SWC
+* relé K: bobina -> posição do braço 0..1 (tau 8 ms); NF abre em 0,45 e NA fecha em 0,55 (~1,6 ms sem contato)
+* o relé só fecha com a bobina acima de ~8 V (12 V nominal)
+Bk2 k2drv 0 V = V(k2b) > 8 ? 1 : 0
+Rk2 k2drv k 8k
+Ck2 k 0 1u
+Bkab kab 0 V = {WELD} > 0.5 ? 1 : V(k)
+Bkc kc 0 V = ({WELD} > 0.5 || {KCF} > 0.5) ? 1 : V(k)
+Bnfab nfab 0 V = 0.45 - V(kab)
+Bnaab naab 0 V = V(kab) - 0.55
+Bnfc nfc 0 V = 0.45 - V(kc)
+Bnac nac 0 V = V(kc) - 0.55
+
+* ---------------- contatos do relé (folha 1) ----------------
+* Ka: comum AM; NF -> X; NA -> fase.   Kb: comum VM; NF -> X; NA -> neutro.
+Ska_nf am x nfab 0 SWK
+Ska_na am fp naab 0 SWK
+Skb_nf vm x nfab 0 SWK
+Skb_na vm 0 naab 0 SWK
+* Kc: comum fase; NF -> VM do Unitel (220); NA -> AZ do Unitel (127)
+Skc_nf fp uvm nfc 0 SWK
+Skc_na fp uaz nac 0 SWK
+Rx x 0 1e9
+
+* ---------------- trafo de potência: W1 = PT(fase)–VM, W2 = AM–VD(neutro) ----------------
+Lw1 fp w1r 5.6
+Rw1 w1r vm 2
+Lw2 am w2r 5.6
+Rw2 w2r 0 2
+Ls1 s1r ct 0.434
+Rs1 s1r s1 0.15
+Ls2 ct s2r 0.434
+Rs2 s2r s2 0.15
+K12 Lw1 Lw2 0.998
+K1a Lw1 Ls1 0.995
+K1b Lw1 Ls2 0.995
+K2a Lw2 Ls1 0.995
+K2b Lw2 Ls2 0.995
+Ksab Ls1 Ls2 0.998
+Vct ct 0 0
+Dp1 s1 vp DPWR
+Dp2 s2 vp DPWR
+Dn1 vn s1 DPWR
+Dn2 vn s2 DPWR
+Cp vp ct 4700u
+Cn ct vn 4700u
+Rlp vp ct 1k
+Rln ct vn 1k
+
+* ---------------- Unitel: PT(neutro)–AZ = 127 V, AZ–VM = +93 V ----------------
+Lu1 uaz 0 20
+Lu2 uvm uaz 10.72
+Ru1 uvm 0 1e8
+Ru2 uaz 0 1e8
+Lus1 t1r tct 0.159
+Rus1 t1r t1 0.5
+Lus2 tct t2r 0.159
+Rus2 t2r t2 0.5
+Ku12 Lu1 Lu2 0.995
+Ku1a Lu1 Lus1 0.99
+Ku1b Lu1 Lus2 0.99
+Ku2a Lu2 Lus1 0.99
+Ku2b Lu2 Lus2 0.99
+Kuss Lus1 Lus2 0.995
+Vtct tct 0 0
+Dt1 t1 tp DPWR
+Dt2 t2 tp DPWR
+Dt3 tn t1 DPWR
+Dt4 tn t2 DPWR
+Ctp tp tct 2200u
+Ctn tct tn 2200u
+Rtp tp tct 120
+Rtn tct tn 120
+
+* ---------------- CROWBAR ----------------
+* detector A: sobre W1 (PT–VM): 1N4007 + 820R + zeners 100+100+39 V; 47 µF no LED do MOC3023 (via 100R)
+DA1 fp aa DN
+RA1 aa ac 820
+DzA1 ad ac DZ100
+DzA2 ae ad DZ100
+DzA3 af ae DZ39
+CA af vm 47u
+RA2 af ag 100
+VledA ag ah 0
+DledA ah vm DLEDIR
+* detector B: sobre o trecho PT–AZ do Unitel (AZ–neutro)
+DB1 uaz ba DN
+RB1 ba bc 820
+DzB1 bd bc DZ100
+DzB2 be bd DZ100
+DzB3 bf be DZ39
+CB bf 0 47u
+RB2 bf bg 100
+VledB bg bh 0
+DledB bh 0 DLEDIR
+* MOC3023 + BTA41-600B: dispara quando qualquer LED passa de IFT por ~50 µs e fica disparado
+Btrg 0 lt I = (I(VledA) > {IFT} || I(VledB) > {IFT}) ? 1m : 0
+Clt lt 0 1u
+Rlt lt 0 1e9
+Str fp trn lt 0 SWT
+Vtr trn 0 0
+Bitr 0 itr I = I(Vtr)*I(Vtr)
+Citr itr 0 1
+Ritr itr 0 1e12
+
+.subckt SCR a g k
+Qp g2 n1 a QP
+Qn n1 g2 k QN
+Rg g g2 10
+.model QP PNP(BF=1 IS=1e-14 CJE=2p)
+.model QN NPN(BF=100 IS=1e-14 CJE=2p)
+.ends
+.model SWC SW(VT=0 VH=0.05 RON=50 ROFF=100Meg)
+.model SWK SW(VT=0 VH=0.01 RON=0.02 ROFF=1e8)
+.model SWF SW(VT=0 VH=0.001 RON=0.05 ROFF=1e8)
+.model SWT SW(VT=0.05 VH=0.001 RON=0.03 ROFF=1e8)
+.model DMOV D(IS=1e-12 N=1 BV=650 IBV=1m RS=1.2)
+.model DN D(IS=7.03n RS=0.034 N=1.81 BV=1000 IBV=0.1 CJO=10p)
+.model DPWR D(IS=10n RS=0.02 N=1.7 BV=600 CJO=50p)
+.model D1N4148 D(IS=2.5n RS=0.6 N=1.75 BV=100 CJO=2p)
+.model DZ100 D(IS=1n N=1.5 BV=100 IBV=1m RS=20)
+.model DZ39 D(IS=1n N=1.5 BV=39 IBV=1m RS=10)
+.model DZ22 D(IS=1n N=1.5 BV=22 IBV=1m RS=15)
+.model DLED D(IS=1.4e-15 N=1.5 RS=2)
+.model DLEDIR D(IS=1.4e-15 N=1.5 RS=2)
+
+.options method=gear
+.tran 20u {TEND} 0 20u uic
+.control
+run
+let w1 = v(fp)-v(vm)
+let vpp = v(vp)
+let vtp = v(tp)
+meas tran t_kon when v(k)=0.55 rise=LAST
+meas tran t_koff when v(k)=0.45 fall=LAST
+meas tran t_lat when v(lat)=4 fall=1
+meas tran t_cb when v(lt)=0.05 rise=1
+meas tran t_fus when v(i2t)=I2TV rise=1
+meas tran ifus_pk max i(Vfs)
+meas tran i2t_fim find v(i2t) at=FIMT
+meas tran ledA_pk max i(VledA)
+meas tran ledB_pk max i(VledB)
+meas tran w1_rms rms w1 from=FIMA to=FIMT
+meas tran uaz_rms rms v(uaz) from=FIMA to=FIMT
+meas tran vp_fim find vpp at=FIMT
+meas tran tp_fim find vtp at=FIMT
+meas tran w1_pk max w1
+meas tran k_fim find v(kab) at=FIMT
+meas tran i2t_tr find v(itr) at=FIMT
+meas tran itr_pk max i(Vtr)
+.endc
+.end

@@ -1,0 +1,30 @@
+===== Dissipador 61 mm (só na placa): Rsa 0.67 / 0.9 / 1.2 °C/W
+Tempo a 3 A até Tj = 125 °C no TIP mais carregado (37 % da corrente), partindo de 40 °C
+saída         Rsa 0.67      Rsa 0.90      Rsa 1.20   Tj final (Rsa 0.9)
+  0 V            45 s          43 s          41 s    204.4 °C após 30 min
+  5 V            70 s          64 s          60 s    183.4 °C após 30 min
+ 10 V         2.0 min          99 s          89 s    162.3 °C após 30 min
+ 15 V        contínuo       3.0 min       2.4 min    141.2 °C após 30 min
+ 20 V        contínuo      contínuo       4.8 min    120.1 °C após 30 min
+ 25 V        contínuo      contínuo      contínuo     99.0 °C após 30 min
+Curto (0 V) pedindo 3 A, com proteção térmica no firmware (modelo do firmware: 1.2 °C/W, 110 J/°C):
+  Rsa 0.67: Tj máx 118.1 °C, corrente após 30 min 0.67 A
+  Rsa 0.90: Tj máx 118.9 °C, corrente após 30 min 0.67 A
+  Rsa 1.20: Tj máx 119.2 °C, corrente após 30 min 0.67 A
+  Rsa 5.00 (ventoinha parada): Tj máx 206.5 °C, corrente após 30 min 0.67 A
+
+===== Dissipador 90 mm (+20 mm fora): Rsa 0.46 / 0.65 / 0.89 °C/W
+Tempo a 3 A até Tj = 125 °C no TIP mais carregado (37 % da corrente), partindo de 40 °C
+saída         Rsa 0.46      Rsa 0.65      Rsa 0.89   Tj final (Rsa 0.65)
+  0 V            73 s          66 s          63 s    175.2 °C após 30 min
+  5 V         2.1 min         103 s          93 s    157.9 °C após 30 min
+ 10 V        contínuo       3.0 min       2.4 min    140.5 °C após 30 min
+ 15 V        contínuo      contínuo       4.4 min    123.2 °C após 30 min
+ 20 V        contínuo      contínuo      contínuo    105.9 °C após 30 min
+ 25 V        contínuo      contínuo      contínuo     88.5 °C após 30 min
+Curto (0 V) pedindo 3 A, com proteção térmica no firmware (modelo do firmware: 0.9 °C/W, 165 J/°C):
+  Rsa 0.46: Tj máx 118.4 °C, corrente após 30 min 0.89 A
+  Rsa 0.65: Tj máx 119.8 °C, corrente após 30 min 0.89 A
+  Rsa 0.89: Tj máx 120.9 °C, corrente após 30 min 0.89 A
+  Rsa 5.00 (ventoinha parada): Tj máx 241.2 °C, corrente após 30 min 0.89 A
+
